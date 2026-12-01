@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farbwelten Audio-Bibel</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#141414;color:#eee;font-family:Inter,system-ui,sans-serif;padding:40px 16px}
+  h1{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:34px;text-align:center}
+  .sub{text-align:center;color:#999;font-size:14px;margin:8px 0 36px}
+  .grid{display:flex;flex-wrap:wrap;gap:36px;justify-content:center}
+  .col{display:flex;flex-direction:column;align-items:center;gap:14px}
+  .label{font-size:15px;font-weight:500}
+  .label small{display:block;color:#888;font-weight:400;font-size:12px;text-align:center;margin-top:2px}
+  .phone{width:280px;height:590px;border-radius:44px;padding:10px;background:var(--frame);box-shadow:0 30px 60px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.12)}
+  .screen{position:relative;height:100%;border-radius:35px;overflow:hidden;background:radial-gradient(120% 70% at 50% 0%,var(--bg2) 0%,var(--bg1) 60%,#050505 100%);display:flex;flex-direction:column;padding:18px 18px 22px}
+  .status{display:flex;justify-content:space-between;font-size:11px;color:rgba(255,255,255,.75);padding:0 6px}
+  .top{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:12px;color:rgba(255,255,255,.7)}
+  .ic{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);display:grid;place-items:center;font-size:13px}
+  .art{flex-shrink:0;margin:14px auto 0;width:128px;height:128px;border-radius:50%;background:radial-gradient(circle at 50% 40%,var(--glow) 0%,var(--accent) 22%,var(--bg2) 62%,transparent 72%);box-shadow:0 0 60px var(--halo);display:grid;place-items:center;animation:breathe 4s ease-in-out infinite}
+  .art span{font-family:'Cormorant Garamond',serif;font-size:44px;color:var(--ink);text-shadow:0 0 18px var(--glow)}
+  @keyframes breathe{50%{transform:scale(1.04);box-shadow:0 0 90px var(--halo)}}
+  .title{text-align:center;margin-top:14px;font-family:'Cormorant Garamond',serif;font-size:24px;color:var(--ink)}
+  .meta{text-align:center;font-size:11px;color:rgba(255,255,255,.5);letter-spacing:.08em;margin-top:2px}
+  .read{margin-top:14px;border-radius:18px;padding:12px 14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(14px);font-family:'Cormorant Garamond',serif;font-size:15px;line-height:1.45;color:rgba(255,255,255,.38)}
+  .read b{font-weight:600;color:var(--ink)}
+  .read b i{font-style:normal;color:var(--glow);text-shadow:0 0 10px var(--glow)}
+  .read sup{font-family:Inter;font-size:8px;color:var(--accent);margin-right:2px}
+  canvas{width:100%;height:46px;margin-top:10px}
+  .bar{height:3px;border-radius:3px;background:rgba(255,255,255,.12);margin-top:6px;position:relative}
+  .bar div{position:absolute;inset:0 62% 0 0;border-radius:3px;background:var(--accent);box-shadow:0 0 10px var(--glow)}
+  .times{display:flex;justify-content:space-between;font-size:10px;color:rgba(255,255,255,.45);margin-top:5px}
+  .ctrl{margin-top:auto;display:flex;justify-content:center;align-items:center;gap:26px}
+  .sk{display:flex;flex-direction:column;align-items:center;font-size:15px;color:rgba(255,255,255,.8)}
+  .sk em{font-style:normal;font-size:8px;color:rgba(255,255,255,.45);margin-top:2px}
+  .play{width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--glow),var(--accent) 70%);box-shadow:0 0 30px var(--halo),inset 0 0 0 1px rgba(255,255,255,.3);display:grid;place-items:center;color:var(--onacc);font-size:20px}
+  .sw{display:flex;gap:6px}
+  .sw i{width:18px;height:18px;border-radius:50%;border:1px solid rgba(255,255,255,.2)}
+</style>
+</head>
+<body>
+<h1>Vier Farbwelten zur Auswahl</h1>
+<p class="sub">Player-Screen mit Psalm 23 · Luther 1912 · die Welle ist animiert</p>
+<div class="grid" id="grid"></div>
+<script>
+const themes=[
+ {n:'A · Gold & Nachtblau',d:'Kerzenlicht in der Kathedrale',frame:'linear-gradient(145deg,#c9a45c,#6b5326)',bg1:'#0a1024',bg2:'#1b2a55',accent:'#c9a24e',glow:'#ffe2a0',halo:'rgba(233,190,100,.45)',ink:'#f6ead0',onacc:'#1a1405'},
+ {n:'B · Bernstein & Schwarz',d:'Nah an der Referenz, wärmer',frame:'linear-gradient(145deg,#d8893a,#5a3008)',bg1:'#0b0806',bg2:'#3a1e08',accent:'#e08a2c',glow:'#ffc77a',halo:'rgba(240,140,40,.45)',ink:'#fbe6cc',onacc:'#1e0e02'},
+ {n:'C · Smaragd & Elfenbein',d:'Psalmen-Stimmung, naturnah',frame:'linear-gradient(145deg,#6fa58a,#17392b)',bg1:'#04100b',bg2:'#0f3b2a',accent:'#3fae7f',glow:'#bff2d4',halo:'rgba(70,190,130,.4)',ink:'#f2eedf',onacc:'#03160d'},
+ {n:'D · Violett & Silber',d:'Liturgisch, mystisch',frame:'linear-gradient(145deg,#b9b4d6,#3d2f63)',bg1:'#0b0716',bg2:'#2e1a55',accent:'#8e74e0',glow:'#e2dcff',halo:'rgba(150,120,240,.45)',ink:'#efecf8',onacc:'#120a26'}
+];
+const grid=document.getElementById('grid');
+themes.forEach((t,i)=>{
+ const c=document.createElement('div');c.className='col';
+ c.innerHTML=`<div class="phone" style="--frame:${t.frame};--bg1:${t.bg1};--bg2:${t.bg2};--accent:${t.accent};--glow:${t.glow};--halo:${t.halo};--ink:${t.ink};--onacc:${t.onacc}">
+ <div class="screen">
+  <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+  <div class="top"><div class="ic">‹</div><span>Jetzt hören</span><div class="ic">⋯</div></div>
+  <div class="art"><span>23</span></div>
+  <div class="title">Psalm 23</div>
+  <div class="meta">ALTES TESTAMENT · PSALMEN</div>
+  <div class="read"><sup>1</sup>Ein Psalm Davids. <b><sup>2</sup>Der HERR ist mein Hirte, mir wird <i>nichts</i> mangeln.</b> <sup>3</sup>Er weidet mich auf einer grünen Aue …</div>
+  <canvas id="w${i}"></canvas>
+  <div class="bar"><div></div></div>
+  <div class="times"><span>0:41</span><span>1:52</span></div>
+  <div class="ctrl"><div class="sk">⏮<em>Vers</em></div><div class="play">❚❚</div><div class="sk">⏭<em>Vers</em></div></div>
+ </div></div>
+ <div class="label">${t.n}<small>${t.d}</small></div>
+ <div class="sw">${[t.bg1,t.bg2,t.accent,t.glow,t.ink].map(x=>`<i style="background:${x}"></i>`).join('')}</div>`;
+ grid.appendChild(c);
+ const cv=c.querySelector('canvas'),ctx=cv.getContext('2d');
+ const dpr=devicePixelRatio||1;cv.width=244*dpr;cv.height=46*dpr;ctx.scale(dpr,dpr);
+ const draw=ts=>{
+  ctx.clearRect(0,0,244,46);
+  for(let k=0;k<3;k++){
+   ctx.beginPath();
+   for(let x=0;x<=244;x+=2){
+    const env=Math.sin(x/244*Math.PI);
+    const amp=(10+8*Math.sin(ts/420+k))*env*(0.6+0.4*Math.sin(ts/170+x/30));
+    const y=23+Math.sin(x/(14+k*5)+ts/(260-k*50)+k)*amp;
+    x?ctx.lineTo(x,y):ctx.moveTo(x,y);
+   }
+   ctx.strokeStyle=k?t.accent:t.glow;ctx.globalAlpha=k?.45:1;ctx.lineWidth=k?1.2:1.8;
+   ctx.shadowColor=t.glow;ctx.shadowBlur=12;ctx.stroke();
+  }
+  ctx.globalAlpha=1;requestAnimationFrame(draw);
+ };
+ requestAnimationFrame(draw);
+});
+</script>
+</body>
+</html>

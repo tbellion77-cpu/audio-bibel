@@ -1,0 +1,51 @@
+{
+ "text": [
+  "Ein Psalm Davids. Der HERR ist mein Hirte; mir wird nichts mangeln.",
+  "Er weidet mich auf einer grünen Aue und führet mich zum frischen Wasser.",
+  "Er erquicket meine Seele; er führet mich auf rechter Straße um seines Namens willen."
+ ],
+ "voices": [
+  {
+   "name": "Thomas",
+   "desc": "männlich · ruhig, Autorität",
+   "model": "eleven_v4",
+   "audio": "eleven/eleven_v4-Thomas.mp3",
+   "align": "eleven/eleven_v4-Thomas.json"
+  },
+  {
+   "name": "Niander",
+   "desc": "männlich · tief, reif",
+   "model": "eleven_v4",
+   "audio": "eleven/eleven_v4-Niander.mp3",
+   "align": "eleven/eleven_v4-Niander.json"
+  },
+  {
+   "name": "Alexander",
+   "desc": "männlich · Hörbuch-Erzähler",
+   "model": "eleven_v4",
+   "audio": "eleven/eleven_v4-Alexander.mp3",
+   "align": "eleven/eleven_v4-Alexander.json"
+  },
+  {
+   "name": "Clemens",
+   "desc": "männlich · ernst, erzählend",
+   "model": "eleven_v4",
+   "audio": "eleven/eleven_v4-Clemens.mp3",
+   "align": "eleven/eleven_v4-Clemens.json"
+  },
+  {
+   "name": "Annika",
+   "desc": "weiblich · ruhig, warm",
+   "model": "eleven_v4",
+   "audio": "eleven/eleven_v4-Annika.mp3",
+   "align": "eleven/eleven_v4-Annika.json"
+  },
+  {
+   "name": "Leonie",
+   "desc": "weiblich · klar, fesselnd",
+   "model": "eleven_v4",
+   "audio": "eleven/eleven_v4-Leonie.mp3",
+   "align": "eleven/eleven_v4-Leonie.json"
+  }
+ ]
+}

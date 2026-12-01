@@ -1,0 +1,10 @@
+.env*
+node_modules/
+pipeline/out/
+pipeline/cache/
+pipeline/source/
+pipeline/data/
+app/android/
+app/ios/
+app/dist/
+.DS_Store

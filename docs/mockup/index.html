@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audio-Bibel Mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#070b18;--bg2:#16224a;--acc:#d4af6a;--glow:#ffe6b0;--tint:#3a3016;--ink:#f6ecd6;--mute:rgba(246,236,214,.55);--glass:rgba(255,255,255,.07);--line:rgba(255,255,255,.13);--onacc:#1b1405;--img:1;--blend:color}
+body{background:#cfcdc8;font-family:Inter,system-ui,sans-serif;color:#1d1d1d;padding:28px 16px 60px;transition:background .6s}
+body.darkpage{background:#121212;color:#eee}
+h1{font-family:'Playfair Display',serif;font-weight:400;font-size:30px;text-align:center}
+.sub{text-align:center;font-size:13px;opacity:.6;margin:6px 0 18px}
+.themes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:980px;margin:0 auto 30px}
+.th{display:flex;align-items:center;gap:8px;padding:7px 12px 7px 7px;border-radius:99px;border:1px solid rgba(0,0,0,.15);background:rgba(255,255,255,.55);font-size:12px;cursor:pointer;color:#222;transition:.25s}
+.th:hover{transform:translateY(-1px)}
+.th.on{background:#1c1c1c;color:#fff;border-color:#1c1c1c}
+.th i{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+.row{display:flex;flex-wrap:wrap;gap:34px;justify-content:center}
+.ph{width:300px;height:640px;border-radius:46px;background:var(--bg);position:relative;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.08);color:var(--ink);transition:background .6s,color .6s}
+.cap{text-align:center;font-size:12px;opacity:.6;margin-top:12px}
+.status{position:absolute;top:0;left:0;right:0;z-index:9;display:flex;justify-content:space-between;padding:16px 26px 0;font-size:12px;font-weight:500}
+.photo{position:absolute;inset:0;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:cover;filter:url(#duo) contrast(1.08) brightness(var(--img));transform:scale(1.06);animation:drift 18s ease-in-out infinite alternate}
+.photo::after{content:'';position:absolute;inset:0;z-index:2;background:linear-gradient(180deg,transparent 35%,var(--bg) 92%)}
+@keyframes drift{to{transform:scale(1.14) translateY(-10px)}}
+.glass{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3)}
+.btnbar{height:50px;border-radius:99px;display:grid;place-items:center;font-size:14px;font-weight:500;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.02)),var(--bg);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 10px 30px rgba(0,0,0,.35);color:var(--ink);cursor:pointer;transition:transform .2s}
+.btnbar:active{transform:scale(.97)}
+.ob{position:absolute;left:14px;right:14px;bottom:16px;border-radius:30px;padding:26px 22px 18px;z-index:5;text-align:center}
+.ob h2{font-family:'Playfair Display',serif;font-weight:400;font-size:27px;line-height:1.15}
+.ob p{font-size:12.5px;line-height:1.6;color:var(--mute);margin:12px 0 20px}
+.ob .dots{display:flex;gap:6px;justify-content:center;margin-bottom:16px}
+.ob .dots b{width:6px;height:6px;border-radius:9px;background:var(--line)}
+.ob .dots b:first-child{width:20px;background:var(--acc)}
+.topbar{position:absolute;top:46px;left:18px;right:18px;z-index:8;display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:500}
+.circ{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;cursor:pointer}
+.circ svg{width:16px;height:16px;stroke:var(--ink);fill:none;stroke-width:2}
+.np .photo{bottom:250px}
+.np .photo::after{background:linear-gradient(180deg,transparent 45%,var(--bg) 100%)}
+.arcwrap{position:absolute;left:50%;bottom:-232px;width:560px;height:560px;margin-left:-280px;z-index:6;pointer-events:none}
+.arcwrap svg{width:100%;height:100%;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.arcwrap text{font-family:Inter;font-size:10.5px;letter-spacing:.14em;fill:var(--mute);text-transform:uppercase}
+.arcwrap text.cur{fill:var(--ink)}
+.dome{position:absolute;left:50%;bottom:-170px;width:440px;height:440px;margin-left:-220px;border-radius:50%;z-index:7;background:radial-gradient(circle at 50% 0%,var(--bg2),var(--bg) 60%);border:1px solid var(--line);box-shadow:0 -20px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18)}
+.dome::before{content:'';position:absolute;left:50%;top:0;margin-left:-26px;width:52px;height:30px;background:var(--acc);clip-path:polygon(0 0,100% 0,50% 100%);opacity:.9;filter:drop-shadow(0 0 8px var(--glow))}
+.dome .inner{position:absolute;top:44px;left:0;right:0;text-align:center}
+.dome h3{font-family:'Playfair Display',serif;font-weight:400;font-size:20px;letter-spacing:.06em}
+.dome small{display:block;font-size:10.5px;color:var(--mute);letter-spacing:.12em;margin-top:4px;text-transform:uppercase}
+.ctrls{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:18px}
+.sk{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;cursor:pointer;transition:transform .2s;position:relative}
+.sk:active{transform:scale(.9)}
+.sk svg{width:16px;height:16px;fill:var(--ink)}
+.sk em{position:absolute;bottom:-16px;font-style:normal;font-size:9px;color:var(--mute);letter-spacing:.1em}
+.play{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;cursor:pointer;position:relative;background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.2),rgba(0,0,0,.4));border:1px solid var(--line);box-shadow:0 0 0 7px rgba(255,255,255,.04),0 0 40px var(--glow)}
+.play::before{content:'';position:absolute;inset:9px;border-radius:50%;border:2px solid var(--acc);box-shadow:0 0 14px var(--glow),inset 0 0 14px var(--glow);animation:pulse 2.4s ease-in-out infinite}
+.play svg{width:22px;height:22px;fill:var(--ink);position:relative}
+@keyframes pulse{50%{box-shadow:0 0 26px var(--glow),inset 0 0 22px var(--glow)}}
+.prog{position:absolute;left:24px;right:24px;bottom:26px;z-index:8;display:flex;align-items:center;gap:10px;font-size:10px;color:var(--mute)}
+.prog .tr{flex:1;height:3px;border-radius:3px;background:var(--line);position:relative}
+.prog .tr div{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--acc);box-shadow:0 0 8px var(--glow);transition:width .9s}
+.prog .tr div::after{content:'';position:absolute;right:-5px;top:-4px;width:11px;height:11px;border-radius:50%;background:var(--ink)}
+.ml{padding:96px 16px 0}
+.orbs{position:relative;height:150px}
+.orb{position:absolute;border-radius:50%;overflow:hidden;box-shadow:0 0 0 6px rgba(255,255,255,.04),0 0 0 14px var(--glass),0 20px 50px rgba(0,0,0,.5)}
+.orb img{width:100%;height:100%;object-fit:cover;filter:url(#duo) contrast(1.1) brightness(var(--img))}
+.orb.a{width:124px;height:124px;left:14px;top:6px;animation:spin 26s linear infinite}
+.orb.b{width:92px;height:92px;left:118px;top:58px;animation:spin 18s linear infinite reverse}
+.orb::after{content:'';position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;border-radius:50%;background:var(--bg);box-shadow:0 0 0 3px var(--acc)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.orbs canvas{position:absolute;right:0;top:30px;width:110px;height:70px}
+.card{border-radius:22px;padding:14px 16px;margin-top:14px}
+.card .hd{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-bottom:8px}
+.card .hd b{color:var(--ink);font-weight:500;font-size:12px}
+.txt{font-family:'Cormorant Garamond',serif;font-size:17px;line-height:1.5;height:128px;overflow:hidden;position:relative}
+.txt .v{display:block;transition:opacity .5s;opacity:.32}
+.txt .v.cur{opacity:1}
+.txt sup{font-family:Inter;font-size:8.5px;color:var(--acc);margin-right:3px}
+.txt .w{transition:color .25s,text-shadow .25s}
+.txt .w.lit{color:var(--glow);text-shadow:0 0 12px var(--glow)}
+.wave{display:block;width:100%;height:46px;margin-top:6px}
+.duo{display:flex;gap:10px;margin-top:12px}
+.mini{flex:1;border-radius:20px;padding:12px;text-align:center;font-size:11px;color:var(--mute)}
+.mini .dial{width:54px;height:54px;margin:8px auto 6px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:var(--ink);background:conic-gradient(var(--acc) var(--p),rgba(255,255,255,.08) 0);box-shadow:0 0 18px var(--glow);position:relative}
+.mini .dial::before{content:'';position:absolute;inset:4px;border-radius:50%;background:var(--bg)}
+.mini .dial span{position:relative}
+.mini .pm{display:flex;justify-content:space-between;padding:0 6px;color:var(--ink);font-size:14px}
+.chips{display:flex;justify-content:center;gap:-6px;margin:10px 0 6px}
+.chips i{width:26px;height:26px;border-radius:50%;margin-left:-6px;border:2px solid var(--bg);background:radial-gradient(circle at 35% 30%,var(--glow),var(--acc))}
+.chips i:nth-child(2){filter:hue-rotate(25deg) brightness(.8)}
+.chips i:nth-child(3){background:var(--glass);border:1px dashed var(--line);display:grid;place-items:center;font-style:normal;font-size:9px;color:var(--ink)}
+.ml .btnbar{margin-top:14px}
+.set{padding-top:92px}
+.sec{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:14px 4px 8px}
+.tcards{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.tc{text-align:center;font-size:9.5px;line-height:1.25;color:var(--mute);cursor:pointer}
+.tc .sw{height:84px;border-radius:14px;border:1px solid var(--line);position:relative;margin-bottom:6px;transition:transform .3s,box-shadow .3s;overflow:hidden}
+.tc .sw i{position:absolute;left:50%;top:14px;width:24px;height:24px;margin-left:-12px;border-radius:50%}
+.tc .sw u{position:absolute;left:10px;right:10px;height:3px;border-radius:3px;opacity:.6;top:52px}
+.tc .sw u+u{top:60px}
+.tc.on{color:var(--ink)}
+.tc.on .sw{border:1.5px solid var(--acc);box-shadow:0 0 16px var(--glow);transform:translateY(-2px)}
+.list{border-radius:18px;padding:2px 14px}
+.li{display:flex;justify-content:space-between;align-items:center;padding:11px 0;font-size:12.5px;border-bottom:1px solid var(--line)}
+.li:last-child{border:0}
+.li b{font-weight:400;color:var(--mute);font-size:11.5px}
+.tg{width:36px;height:21px;border-radius:99px;background:var(--acc);position:relative;box-shadow:0 0 10px var(--glow)}
+.tg::after{content:'';position:absolute;right:2px;top:2px;width:17px;height:17px;border-radius:50%;background:#fff}
+</style>
+</head>
+<body>
+<h1>Audio-Bibel · Design-Entwurf</h1>
+<p class="sub">Layout nach Referenz · Theme oben oder in den Einstellungen wählen · Vers-Tasten im mittleren Screen sind klickbar</p>
+<div class="themes" id="themes"></div>
+<svg width="0" height="0" style="position:absolute"><filter id="duo" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR id="fR" type="table" tableValues="0 1"/><feFuncG id="fG" type="table" tableValues="0 1"/><feFuncB id="fB" type="table" tableValues="0 1"/></feComponentTransfer></filter></svg>
+
+<div class="row">
+ <div>
+  <div class="ph">
+   <div class="status"><span>9:41</span><span>▴ ◉ ▮</span></div>
+   <div class="photo"><img src="img/hero.jpg" alt=""></div>
+   <div class="ob glass">
+    <div class="dots"><b></b><b></b><b></b></div>
+    <h2>Das Wort,<br>das zu dir spricht</h2>
+    <p>Die ganze Heilige Schrift, gelesen von ruhigen Stimmen. Lies mit, höre zu, auch ganz ohne Netz.</p>
+    <div class="btnbar">Beginnen</div>
+   </div>
+  </div>
+  <div class="cap">Onboarding</div>
+ </div>
+
+ <div>
+  <div class="ph np">
+   <div class="status"><span>9:41</span><span>▴ ◉ ▮</span></div>
+   <div class="photo"><img src="img/player.jpg" alt=""></div>
+   <div class="topbar"><div class="circ glass"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div><span>Jetzt hören</span><div class="circ glass"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r=".6"/><circle cx="12" cy="12" r=".6"/><circle cx="12" cy="19" r=".6"/></svg></div></div>
+   <div class="arcwrap"><svg id="arc" viewBox="0 0 560 560"><defs><path id="ring" d="M280,280 m-262,0 a262,262 0 1,1 524,0 a262,262 0 1,1 -524,0"/></defs><g id="arcText"></g></svg></div>
+   <div class="dome">
+    <div class="inner">
+     <h3>PSALM 23</h3>
+     <small id="vlabel">Vers 1 · Luther 1912</small>
+     <div class="ctrls">
+      <div class="sk glass" id="prev"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg><em>VERS</em></div>
+      <div class="play" id="playBtn"><svg viewBox="0 0 24 24" id="pIcon"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></div>
+      <div class="sk glass" id="next"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg><em>VERS</em></div>
+     </div>
+    </div>
+   </div>
+   <div class="prog"><span id="tNow">0:00</span><div class="tr"><div id="bar" style="width:4%"></div></div><span>1:52</span></div>
+  </div>
+  <div class="cap">Player · Vers zurück / vor</div>
+ </div>
+
+ <div>
+  <div class="ph">
+   <div class="status"><span>9:41</span><span>▴ ◉ ▮</span></div>
+   <div class="topbar"><div class="circ glass"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div><span>Mitlesen</span><div class="circ glass"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h13"/></svg></div></div>
+   <div class="ml">
+    <div class="orbs">
+     <div class="orb a"><img src="img/psalm.jpg" alt=""></div>
+     <div class="orb b"><img src="img/hero.jpg" alt=""></div>
+     <canvas id="mini"></canvas>
+    </div>
+    <div class="card glass">
+     <div class="hd"><b>Psalm 23</b><span id="vcount">Vers 1 / 6</span></div>
+     <div class="txt" id="txt"></div>
+     <canvas class="wave" id="wave"></canvas>
+    </div>
+    <div class="duo">
+     <div class="mini glass">Tempo<div class="dial" style="--p:50%"><span>1,0×</span></div><div class="pm"><span>−</span><span>+</span></div></div>
+     <div class="mini glass">Stimme<div class="chips"><i></i><i></i><i>+2</i></div><span style="color:var(--ink)">Johannes</span></div>
+    </div>
+    <div class="btnbar">Weiter hören</div>
+   </div>
+  </div>
+  <div class="cap">Mitlesen · Wort für Wort</div>
+ </div>
+
+ <div>
+  <div class="ph">
+   <div class="status"><span>9:41</span><span>▴ ◉ ▮</span></div>
+   <div class="topbar"><div class="circ glass"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div><span>Einstellungen</span><div style="width:38px"></div></div>
+   <div class="ml set">
+    <div class="sec">Erscheinungsbild</div>
+    <div class="tcards" id="tcards"></div>
+    <div class="sec">Hören</div>
+    <div class="list glass">
+     <div class="li"><span>Übersetzung</span><b>Luther 1912 ›</b></div>
+     <div class="li"><span>Stimme</span><b>Johannes ›</b></div>
+     <div class="li"><span>Tempo</span><b>1,0× ›</b></div>
+     <div class="li"><span>Schlaf-Timer</span><b>Aus ›</b></div>
+    </div>
+    <div class="sec">Offline</div>
+    <div class="list glass">
+     <div class="li"><span>Heruntergeladen</span><b>Psalmen · 84 MB ›</b></div>
+     <div class="li"><span>Nur über WLAN laden</span><div class="tg"></div></div>
+    </div>
+   </div>
+  </div>
+  <div class="cap">Einstellungen · Theme wählen</div>
+ </div>
+</div>
+
+<script>
+const T=[
+ {n:'Weihrauch & Bronze',bg:'#100c09',bg2:'#2d2016',acc:'#b98552',glow:'#f2c290',tint:'#5a3e26',ink:'#f1e4d2',img:.9},
+ {n:'Blattgold & Mitternacht',bg:'#060a17',bg2:'#17244c',acc:'#d4af6a',glow:'#ffe6b0',tint:'#2a3a78',ink:'#f6ecd6',img:.95},
+ {n:'Perlmutt & Silber',bg:'#0c0d12',bg2:'#22262f',acc:'#d9dee8',glow:'#ffffff',tint:'#5d6a86',ink:'#f1f3f8',img:1},
+ {n:'Elfenbein & Rosé-Gold',bg:'#f1e9e1',bg2:'#fbf6f0',acc:'#b5835a',glow:'#cf9a6c',tint:'#dcbfa2',ink:'#2a1d14',img:1,light:1}
+];
+const root=document.documentElement,box=document.getElementById('themes');
+function setT(i){const t=T[i];
+ const s=root.style;
+ s.setProperty('--bg',t.bg);s.setProperty('--bg2',t.bg2);s.setProperty('--acc',t.acc);s.setProperty('--glow',t.glow);
+ s.setProperty('--tint',t.tint);s.setProperty('--ink',t.ink);s.setProperty('--img',t.img);
+ s.setProperty('--mute',t.light?'rgba(45,32,22,.55)':hexA(t.ink,.55));
+ s.setProperty('--glass',t.light?'rgba(255,255,255,.45)':'rgba(255,255,255,.07)');
+ s.setProperty('--line',t.light?'rgba(60,40,20,.14)':'rgba(255,255,255,.13)');
+ s.setProperty('--blend',t.light?'soft-light':'color');
+ const a=rgb(t.light?t.tint:t.bg),m=rgb(t.light?t.acc:t.tint),b=rgb(t.light?'#fffdf8':t.glow);
+ ['fR','fG','fB'].forEach((id,k)=>document.getElementById(id).setAttribute('tableValues',t.light?`${m[k]} ${a[k]} ${b[k]}`:`${a[k]} ${m[k]} ${b[k]}`));
+ document.querySelectorAll('.th').forEach((x,k)=>x.classList.toggle('on',k===i));document.querySelectorAll('.tc').forEach((x,k)=>x.classList.toggle('on',k===i));
+ cur=t;
+}
+function rgb(h){const n=parseInt(h.slice(1),16);return[(n>>16)/255,(n>>8&255)/255,(n&255)/255].map(x=>x.toFixed(3))}
+function hexA(h,a){const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`}
+let cur=T[0];
+T.forEach((t,i)=>{const b=document.createElement('div');b.className='th';b.innerHTML=`<i style="background:linear-gradient(135deg,${t.bg2} 0 50%,${t.acc} 50%)"></i>${t.n}`;b.onclick=()=>setT(i);box.appendChild(b);
+ const c=document.createElement('div');c.className='tc';c.onclick=()=>setT(i);
+ c.innerHTML=`<div class="sw" style="background:radial-gradient(circle at 50% 0%,${t.bg2},${t.bg} 75%)"><i style="background:radial-gradient(circle at 35% 30%,${t.glow},${t.acc})"></i><u style="background:${t.ink}"></u><u style="background:${t.ink};width:55%"></u></div><span>${t.n.replace(' & ','<br>& ')}</span>`;
+ document.getElementById('tcards').appendChild(c)});
+setT(0);
+
+const V=['Ein Psalm Davids. Der HERR ist mein Hirte; mir wird nichts mangeln.','Er weidet mich auf einer grünen Aue und führet mich zum frischen Wasser.','Er erquicket meine Seele; er führet mich auf rechter Straße um seines Namens willen.','Und ob ich schon wanderte im finstern Tal, fürchte ich kein Unglück; denn du bist bei mir, dein Stecken und Stab trösten mich.','Du bereitest vor mir einen Tisch im Angesicht meiner Feinde. Du salbest mein Haupt mit Öl und schenkest mir voll ein.','Gutes und Barmherzigkeit werden mir folgen mein Leben lang, und ich werde bleiben im Hause des HERRN immerdar.'];
+const txt=document.getElementById('txt');
+txt.innerHTML=V.map((v,i)=>`<span class="v" data-i="${i}"><sup>${i+1}</sup>${v.split(' ').map(w=>`<span class="w">${w}</span>`).join(' ')}</span>`).join('');
+const arcG=document.getElementById('arcText');
+const STEP=4.2;
+arcG.innerHTML=V.map((_,i)=>`<text text-anchor="middle"><textPath href="#ring" startOffset="${(25+i*STEP).toFixed(1)}%">Vers ${i+1}</textPath></text>`).join('')+
+ `<text text-anchor="middle"><textPath href="#ring" startOffset="${25-STEP*1.6}%">Psalm 22</textPath></text><text text-anchor="middle"><textPath href="#ring" startOffset="${25+STEP*(V.length+.6)}%">Psalm 24</textPath></text>`;
+let vi=0,wi=0,playing=true,t0=0;
+function showVerse(){
+ document.querySelectorAll('.txt .v').forEach((e,i)=>e.classList.toggle('cur',i===vi));
+ const el=txt.querySelector(`.v[data-i="${vi}"]`);
+ txt.scrollTo({top:el.offsetTop-txt.offsetTop-4,behavior:'smooth'});
+ document.getElementById('vlabel').textContent=`Vers ${vi+1} · Luther 1912`;
+ document.getElementById('vcount').textContent=`Vers ${vi+1} / ${V.length}`;
+ document.querySelectorAll('#arcText text').forEach((e,i)=>e.classList.toggle('cur',i===vi));
+ document.getElementById('arc').style.transform=`rotate(${-(vi*STEP*3.6)}deg)`;
+ const sec=Math.round(vi*18.6);document.getElementById('tNow').textContent=`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
+ document.getElementById('bar').style.width=`${4+vi*16}%`;
+ wi=0;
+}
+function lightWords(){
+ const ws=txt.querySelectorAll(`.v[data-i="${vi}"] .w`);
+ txt.querySelectorAll('.w').forEach(w=>w.classList.remove('lit'));
+ if(ws[wi])ws[wi].classList.add('lit');
+}
+setInterval(()=>{if(!playing)return;wi++;const n=txt.querySelectorAll(`.v[data-i="${vi}"] .w`).length;if(wi>=n){vi=(vi+1)%V.length;showVerse()}lightWords()},340);
+document.getElementById('next').onclick=()=>{vi=Math.min(V.length-1,vi+1);showVerse();lightWords()};
+document.getElementById('prev').onclick=()=>{vi=Math.max(0,vi-1);showVerse();lightWords()};
+document.getElementById('playBtn').onclick=()=>{playing=!playing;document.getElementById('pIcon').innerHTML=playing?'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>':'<path d="M8 5v14l11-7z"/>'};
+showVerse();lightWords();
+
+function waveCanvas(id,w,h,lines){
+ const c=document.getElementById(id),x=c.getContext('2d'),d=devicePixelRatio||1;c.width=w*d;c.height=h*d;x.scale(d,d);
+ (function f(ts){
+  x.clearRect(0,0,w,h);const a=playing?1:.25;
+  for(let k=0;k<lines;k++){
+   x.beginPath();
+   for(let i=0;i<=w;i+=2){
+    const env=Math.pow(Math.sin(i/w*Math.PI),1.4);
+    const amp=(h*.22+h*.16*Math.sin(ts/380+k))*env*(.55+.45*Math.sin(ts/150+i/26))*a;
+    const y=h/2+Math.sin(i/(11+k*6)+ts/(240-k*40)+k*1.7)*amp;
+    i?x.lineTo(i,y):x.moveTo(i,y);
+   }
+   x.strokeStyle=k?cur.acc:cur.glow;x.globalAlpha=k?.4:1;x.lineWidth=k?1.1:1.9;x.shadowColor=cur.glow;x.shadowBlur=14;x.stroke();
+  }
+  x.globalAlpha=1;requestAnimationFrame(f);
+ })(0);
+}
+waveCanvas('wave',236,46,3);waveCanvas('mini',110,70,2);
+</script>
+</body>
+</html>

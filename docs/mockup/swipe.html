@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swipe Bible</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display&family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#100c09;--bg2:#2d2016;--acc:#b98552;--glow:#f2c290;--ink:#f1e4d2;--mute:rgba(241,228,210,.6);--glass:rgba(255,255,255,.08);--line:rgba(255,255,255,.14)}
+body{background:#141210;font-family:Inter,sans-serif;color:var(--ink);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:24px 16px}
+.hint{font-size:12px;color:#8a7f72;margin-bottom:14px;text-align:center}
+.ph{width:340px;height:720px;max-width:100%;border-radius:48px;overflow:hidden;position:relative;background:var(--bg);box-shadow:0 30px 70px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.08)}
+.feed{position:absolute;inset:0;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none}
+.feed::-webkit-scrollbar{display:none}
+.card{height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding:0 78px 40px 28px}
+.card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:url(#duo) brightness(.75);transform:scale(1.12);transition:transform 9s ease-out}
+.card.on img{transform:scale(1.0)}
+.card::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,12,9,.55),rgba(16,12,9,.25) 40%,rgba(16,12,9,.85))}
+.verse{position:relative;z-index:2;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:29px;line-height:1.32;text-shadow:0 2px 18px rgba(0,0,0,.6);opacity:0;transform:translateY(18px);transition:opacity .8s,transform .8s}
+.card.on .verse{opacity:1;transform:none}
+.w{color:rgba(241,228,210,.55);transition:color .2s,text-shadow .2s}
+.w.done{color:var(--ink)}
+.w.lit{color:var(--glow);text-shadow:0 0 18px var(--glow)}
+.ref{position:relative;z-index:2;margin-top:18px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--glow);opacity:0;transition:opacity .8s .3s}
+.card.on .ref{opacity:1}
+.top{position:absolute;top:0;left:0;right:0;z-index:5;padding:18px 26px 0;display:flex;flex-direction:column;gap:14px;pointer-events:none}
+.status{display:flex;justify-content:space-between;font-size:12px;font-weight:500}
+.tabs{display:flex;justify-content:center;gap:18px;font-size:14px;pointer-events:auto}
+.tabs span{color:var(--mute);cursor:pointer;padding-bottom:4px}
+.tabs span.on{color:var(--ink);border-bottom:2px solid var(--acc)}
+.side{position:absolute;right:14px;bottom:150px;z-index:5;display:flex;flex-direction:column;gap:16px;align-items:center}
+.btn{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);cursor:pointer;transition:transform .2s}
+.btn:active{transform:scale(.88)}
+.btn svg{width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:1.7}
+.btn.liked svg{fill:var(--glow);stroke:var(--glow);filter:drop-shadow(0 0 6px var(--glow))}
+.side small{font-size:10px;color:var(--mute);margin-top:-10px}
+.bottom{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:0 22px 26px}
+canvas{display:block;width:100%;height:42px}
+.meta{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--mute);margin-top:6px}
+.voice{display:flex;align-items:center;gap:7px;padding:5px 11px 5px 5px;border-radius:99px;background:var(--glass);border:1px solid var(--line);cursor:pointer}
+.voice i{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--glow),var(--acc))}
+.auto{cursor:pointer}
+.auto b{color:var(--glow);font-weight:500}
+.start{position:absolute;inset:0;z-index:9;display:grid;place-items:center;background:rgba(10,7,5,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);cursor:pointer;transition:opacity .5s}
+.start div{text-align:center}
+.start .ring{width:86px;height:86px;border-radius:50%;margin:0 auto 16px;display:grid;place-items:center;border:2px solid var(--acc);box-shadow:0 0 30px var(--glow),inset 0 0 20px rgba(242,194,144,.4);animation:pulse 2.2s ease-in-out infinite}
+.start svg{width:26px;fill:var(--ink)}
+.start p{font-family:'Playfair Display',serif;font-size:22px}
+.start small{display:block;color:var(--mute);font-size:12px;margin-top:6px}
+@keyframes pulse{50%{box-shadow:0 0 50px var(--glow),inset 0 0 26px rgba(242,194,144,.5)}}
+.paused{position:absolute;z-index:6;left:50%;top:50%;width:70px;height:70px;margin:-35px;border-radius:50%;display:grid;place-items:center;background:var(--glass);border:1px solid var(--line);opacity:0;transition:opacity .3s;pointer-events:none}
+.paused.show{opacity:1}
+.paused svg{width:24px;fill:var(--ink)}
+.swipehint{position:absolute;bottom:118px;left:0;right:0;z-index:5;text-align:center;font-size:11px;color:var(--mute);animation:bob 2s ease-in-out infinite;pointer-events:none;transition:opacity .5s}
+@keyframes bob{50%{transform:translateY(-6px)}}
+</style>
+</head>
+<body>
+<p class="hint">Prototyp Swipe Bible · nach oben wischen oder scrollen · Tippen pausiert · Stimme des Geräts</p>
+<svg width="0" height="0" style="position:absolute"><filter id="duo" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues="0.063 0.353 0.949"/><feFuncG type="table" tableValues="0.047 0.243 0.761"/><feFuncB type="table" tableValues="0.035 0.149 0.565"/></feComponentTransfer></filter></svg>
+<div class="ph">
+ <div class="feed" id="feed"></div>
+ <div class="top">
+  <div class="status"><span>9:41</span><span>▴ ◉ ▮</span></div>
+  <div class="tabs"><span class="on" data-m="fy">Für dich</span><span data-m="ps">Psalm 23</span></div>
+ </div>
+ <div class="side">
+  <div class="btn" id="like" aria-label="Merken"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></div><small id="likes">Merken</small>
+  <div class="btn" aria-label="Kapitel lesen"><svg viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/></svg></div><small>Kapitel</small>
+  <div class="btn" aria-label="Teilen"><svg viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 13v6h14v-6"/></svg></div><small>Teilen</small>
+ </div>
+ <div class="swipehint" id="swipehint">↑ Wischen für den nächsten Vers</div>
+ <div class="paused" id="paused"><svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></div>
+ <div class="bottom">
+  <canvas id="wave"></canvas>
+  <div class="meta"><div class="voice" id="voiceBtn"><i></i><span id="vname">Stimme</span></div><span class="auto" id="auto">Auto-Weiter <b>an</b></span></div>
+ </div>
+ <div class="start" id="start"><div><div class="ring"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div><p>Tippen zum Hören</p><small>Danach startet jeder Vers von selbst</small></div></div>
+</div>
+<script>
+const FY=[
+ ['Dein Wort ist meines Fußes Leuchte und ein Licht auf meinem Wege.','Psalm 119,105','psalm'],
+ ['Fürchte dich nicht, ich bin mit dir; weiche nicht, denn ich bin dein Gott; ich stärke dich, ich helfe dir auch.','Jesaja 41,10','hero'],
+ ['Kommet her zu mir alle, die ihr mühselig und beladen seid; ich will euch erquicken.','Matthäus 11,28','player'],
+ ['Gott ist unsre Zuversicht und Stärke, eine Hilfe in den großen Nöten, die uns getroffen haben.','Psalm 46,2','psalm'],
+ ['Also hat Gott die Welt geliebt, daß er seinen eingeborenen Sohn gab, auf daß alle, die an ihn glauben, nicht verloren werden, sondern das ewige Leben haben.','Johannes 3,16','hero'],
+ ['Ich vermag alles durch den, der mich mächtig macht, Christus.','Philipper 4,13','player']
+];
+const PS=['Ein Psalm Davids. Der HERR ist mein Hirte; mir wird nichts mangeln.','Er weidet mich auf einer grünen Aue und führet mich zum frischen Wasser.','Er erquicket meine Seele; er führet mich auf rechter Straße um seines Namens willen.','Und ob ich schon wanderte im finstern Tal, fürchte ich kein Unglück; denn du bist bei mir, dein Stecken und Stab trösten mich.','Du bereitest vor mir einen Tisch im Angesicht meiner Feinde. Du salbest mein Haupt mit Öl und schenkest mir voll ein.','Gutes und Barmherzigkeit werden mir folgen mein Leben lang, und ich werde bleiben im Hause des HERRN immerdar.'].map((v,i)=>[v,`Psalm 23,${i+1}`,['psalm','hero','player'][i%3]]);
+const feed=document.getElementById('feed'),S=speechSynthesis;
+let list=FY,cur=-1,started=false,paused=false,auto=true,token=0,lit=null,energy=0,voice=null,voices=[];
+const tts=t=>t.replace(/\bHERRN\b/g,'Herrn').replace(/\bHERR\b/g,'Herr');
+
+function render(){
+ feed.innerHTML=list.map(([v,r,img],i)=>`<section class="card" data-i="${i}"><img src="img/${img}.jpg" alt=""><div class="verse">${v.split(' ').map((w,k)=>`<span class="w" data-k="${k}">${w}</span>`).join(' ')}</div><div class="ref">${r}</div></section>`).join('');
+ feed.scrollTop=0;cur=-1;obs();
+}
+let io;
+function obs(){
+ io&&io.disconnect();
+ io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.6)enter(+e.target.dataset.i)}),{root:feed,threshold:[.6]});
+ feed.querySelectorAll('.card').forEach(c=>io.observe(c));
+}
+function enter(i){
+ if(i===cur)return;cur=i;
+ feed.querySelectorAll('.card').forEach((c,k)=>c.classList.toggle('on',k===i));
+ if(i>0)document.getElementById('swipehint').style.opacity=0;
+ if(started&&!paused)speak(i);
+}
+function speak(i,retry){
+ const my=++token;S.cancel();
+ const card=feed.querySelector(`.card[data-i="${i}"]`),ws=card.querySelectorAll('.w');
+ ws.forEach(w=>w.classList.remove('done','lit'));
+ const text=list[i][0],starts=[];let p=0;text.split(' ').forEach(w=>{starts.push(p);p+=w.length+1});
+ const u=new SpeechSynthesisUtterance(tts(text));
+ if(voice){u.voice=voice;u.lang=voice.lang}else u.lang='de-DE';
+ u.rate=.88;
+ const light=k=>{lit&&lit.classList.replace('lit','done');lit=ws[k];if(lit){lit.classList.add('lit');for(let j=0;j<k;j++)ws[j].classList.add('done')}energy=1};
+ u.onstart=()=>{began=true;light(0)};
+ u.onboundary=e=>{if(my!==token)return;const k=starts.findIndex((s,j)=>e.charIndex>=s&&e.charIndex<(starts[j+1]??1e9));if(k>=0)light(k)};
+ window._utt=u;let ended=false,began=false;
+ u.onend=()=>{if(my!==token||ended)return;ended=true;ws.forEach(w=>{w.classList.remove('lit');w.classList.add('done')});lit=null;
+  if(auto&&!paused&&i<list.length-1)setTimeout(()=>{if(my===token&&!paused)feed.querySelector(`.card[data-i="${i+1}"]`).scrollIntoView({behavior:'smooth'})},1400)};
+ setTimeout(()=>{if(my===token)S.speak(u)},350);
+ setTimeout(()=>{if(my===token&&!began&&!paused&&(retry|0)<1){S.cancel();speak(i,1)}},2800);
+ const watch=setInterval(()=>{if(my!==token||ended){clearInterval(watch);return}if(began&&!S.speaking&&!S.pending){clearInterval(watch);u.onend()}},400);
+}
+function loadVoices(){
+ voices=S.getVoices().filter(v=>/^de/i.test(v.lang)&&!/grandma|grandpa|rocko|eddy|flo|reed|sandy|shelley/i.test(v.name));
+ const pref=['Premium','Enhanced','Erweitert','Martin','Helena','Anna'];
+ voices.sort((a,b)=>{const r=v=>{const k=pref.findIndex(p=>v.name.includes(p));return k<0?99:k};return r(a)-r(b)});
+ voice=voices[0]||null;document.getElementById('vname').textContent=voice?voice.name.replace(/\(.*\)/,'').trim():'Gerät';
+}
+loadVoices();S.onvoiceschanged=loadVoices;
+document.getElementById('voiceBtn').onclick=e=>{e.stopPropagation();if(!voices.length)return;voice=voices[(voices.indexOf(voice)+1)%voices.length];document.getElementById('vname').textContent=voice.name.replace(/\(.*\)/,'').trim();if(started&&!paused)speak(cur)};
+document.getElementById('auto').onclick=e=>{e.stopPropagation();auto=!auto;e.currentTarget.innerHTML=`Auto-Weiter <b>${auto?'an':'aus'}</b>`};
+document.getElementById('start').onclick=e=>{const el=e.currentTarget;if(started)return;started=true;el.style.opacity=0;setTimeout(()=>el.remove(),500);speak(Math.max(cur,0))};
+feed.onclick=()=>{if(!started)return;paused=!paused;const p=document.getElementById('paused');p.classList.toggle('show',paused);paused?(token++,S.cancel()):speak(cur)};
+document.getElementById('like').onclick=e=>{e.stopPropagation();e.currentTarget.classList.toggle('liked');document.getElementById('likes').textContent=e.currentTarget.classList.contains('liked')?'Gemerkt':'Merken'};
+document.querySelectorAll('.tabs span').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tabs span').forEach(x=>x.classList.toggle('on',x===t));list=t.dataset.m==='fy'?FY:PS;token++;S.cancel();render()});
+render();
+
+const cv=document.getElementById('wave'),g=cv.getContext('2d'),dpr=devicePixelRatio||1;
+function size(){cv.width=cv.clientWidth*dpr;cv.height=42*dpr}size();addEventListener('resize',size);
+let lvl=0;
+(function draw(ts){
+ const w=cv.width/dpr,h=42;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+ energy*=.93;const target=started&&!paused&&S.speaking?.3+energy*.55:0;lvl+=(target-lvl)*.12;
+ for(let k=0;k<3;k++){g.beginPath();for(let x=0;x<=w;x+=2){const env=Math.pow(Math.sin(x/w*Math.PI),1.5);const amp=(1.5+lvl*h*.7)*env*(.6+.4*Math.sin(ts/140+x/24+k));const y=h/2+Math.sin(x/(12+k*6)+ts/(230-k*40)+k*1.7)*amp;x?g.lineTo(x,y):g.moveTo(x,y)}
+ g.strokeStyle=k?'#b98552':'#f2c290';g.globalAlpha=k?.45:1;g.lineWidth=k?1.1:2;g.shadowColor='#f2c290';g.shadowBlur=14;g.stroke()}
+ g.globalAlpha=1;requestAnimationFrame(draw);
+})(0);
+</script>
+</body>
+</html>

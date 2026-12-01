@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hörprobe Psalm 23</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display&family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#100c09;--bg2:#2d2016;--acc:#b98552;--glow:#f2c290;--ink:#f1e4d2;--mute:rgba(241,228,210,.55);--glass:rgba(255,255,255,.06);--line:rgba(255,255,255,.12)}
+body{background:radial-gradient(120% 60% at 50% 0%,var(--bg2),var(--bg) 70%);min-height:100vh;color:var(--ink);font-family:Inter,sans-serif;padding:32px 16px 48px}
+.wrap{max-width:560px;margin:0 auto}
+h1{font-family:'Playfair Display',serif;font-weight:400;font-size:30px;text-align:center}
+.sub{text-align:center;color:var(--mute);font-size:13px;margin:6px 0 22px}
+.voices{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:20px}
+.vc{display:flex;align-items:center;gap:8px;padding:7px 14px 7px 7px;border-radius:99px;background:var(--glass);border:1px solid var(--line);cursor:pointer;font-size:13px;transition:.25s}
+.vc i{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--glow),var(--acc))}
+.vc.f i{filter:hue-rotate(-18deg) saturate(.8)}
+.vc small{color:var(--mute);font-size:11px}
+.vc.on{border-color:var(--acc);box-shadow:0 0 18px rgba(242,194,144,.35)}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:26px;padding:20px 22px}
+.txt{font-family:'Cormorant Garamond',serif;font-size:21px;line-height:1.55;max-height:300px;overflow:auto;scroll-behavior:smooth;padding-right:4px}
+.v{display:block;margin-bottom:8px;opacity:.35;transition:opacity .4s;cursor:pointer}
+.v.cur{opacity:1}
+.v sup{font-family:Inter;font-size:10px;color:var(--acc);margin-right:4px}
+.w{transition:color .15s,text-shadow .15s}
+.w.lit{color:var(--glow);text-shadow:0 0 14px var(--glow)}
+canvas{display:block;width:100%;height:54px;margin:14px 0 6px}
+.bar{height:3px;border-radius:3px;background:var(--line);cursor:pointer;position:relative}
+.bar div{position:absolute;left:0;top:0;bottom:0;background:var(--acc);border-radius:3px;box-shadow:0 0 8px var(--glow)}
+.times{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-top:6px}
+.ctrls{display:flex;justify-content:center;align-items:center;gap:22px;margin-top:16px}
+.sk{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--glass);border:1px solid var(--line);cursor:pointer;position:relative}
+.sk svg{width:16px;fill:var(--ink)}
+.sk em{position:absolute;bottom:-17px;font-style:normal;font-size:9px;color:var(--mute);letter-spacing:.1em}
+.play{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;cursor:pointer;border:1px solid var(--line);background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.18),rgba(0,0,0,.4));box-shadow:0 0 36px rgba(242,194,144,.35);position:relative}
+.play::before{content:'';position:absolute;inset:9px;border-radius:50%;border:2px solid var(--acc);box-shadow:0 0 14px var(--glow)}
+.play svg{width:22px;fill:var(--ink);position:relative}
+.empty{text-align:center;color:var(--mute);font-size:14px;line-height:1.6;padding:30px 10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <h1>Psalm 23</h1>
+ <p class="sub" id="sub">Luther 1912 · Google Chirp 3 HD · Stimme wählen</p>
+ <div class="voices" id="voices"></div>
+ <div class="card">
+  <div class="txt" id="txt"><div class="empty">Noch keine Aufnahmen vorhanden.<br>Sobald der Google-Key hinterlegt ist, erzeugt das Skript die Hörproben.</div></div>
+  <canvas id="wave"></canvas>
+  <div class="bar" id="bar"><div id="fill" style="width:0"></div></div>
+  <div class="times"><span id="now">0:00</span><span id="dur">0:00</span></div>
+  <div class="ctrls">
+   <div class="sk" id="prev" aria-label="Vers zurück"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg><em>VERS</em></div>
+   <div class="play" id="play" aria-label="Abspielen"><svg viewBox="0 0 24 24" id="pi"><path d="M8 5v14l11-7z"/></svg></div>
+   <div class="sk" id="next" aria-label="Vers vor"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg><em>VERS</em></div>
+  </div>
+ </div>
+</div>
+<audio id="au" preload="auto"></audio>
+<script>
+const au=document.getElementById('au'),txt=document.getElementById('txt');
+let data,T=[],curV=-1,curW=null,ctx,an,src;
+const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+const PLAY='<path d="M8 5v14l11-7z"/>',PAUSE='<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>';
+
+fetch('probe/index.json').then(r=>r.ok?r.json():null).then(d=>{
+ if(!d||!d.voices.length)return;
+ data=d;
+ txt.innerHTML=d.verses.map((v,i)=>`<span class="v" data-i="${i}"><sup>${i+1}</sup>${v.split(' ').map((w,k)=>`<span class="w" data-k="${k}">${w}</span>`).join(' ')}</span>`).join('');
+ txt.querySelectorAll('.v').forEach(e=>e.onclick=()=>seekVerse(+e.dataset.i,true));
+ const box=document.getElementById('voices');
+ d.voices.forEach((v,i)=>{const b=document.createElement('div');b.className='vc'+(v.gender==='FEMALE'?' f':'');b.innerHTML=`<i></i>${v.name}<small>${v.gender==='FEMALE'?'weiblich':'männlich'}</small>`;b.onclick=()=>load(i,true);box.appendChild(b)});
+ load(0,false);
+}).catch(()=>{});
+
+function load(i,autoplay){
+ const v=data.voices[i],pos=au.currentTime||0,was=!au.paused;
+ document.querySelectorAll('.vc').forEach((e,k)=>e.classList.toggle('on',k===i));
+ fetch(v.timings).then(r=>r.json()).then(j=>{
+  T=j.timings;const vi=Math.max(0,curV);
+  au.src=v.audio;au.onloadedmetadata=()=>{document.getElementById('dur').textContent=fmt(au.duration);if(curV>=0)au.currentTime=T[vi].start;if(autoplay||was)au.play()};
+ });
+}
+function seekVerse(i,play){if(!T.length)return;i=Math.max(0,Math.min(T.length-1,i));au.currentTime=T[i].start+.01;if(play)au.play()}
+document.getElementById('next').onclick=()=>seekVerse(curV+1,!au.paused);
+document.getElementById('prev').onclick=()=>{const t=au.currentTime;const back=curV>=0&&t-T[curV].start>1.5?curV:curV-1;seekVerse(back,!au.paused)};
+document.getElementById('play').onclick=()=>{if(!au.src)return;au.paused?au.play():au.pause()};
+document.getElementById('bar').onclick=e=>{if(!au.duration)return;const r=e.currentTarget.getBoundingClientRect();au.currentTime=(e.clientX-r.left)/r.width*au.duration};
+au.onplay=()=>{document.getElementById('pi').innerHTML=PAUSE;if(!ctx){ctx=new AudioContext();src=ctx.createMediaElementSource(au);an=ctx.createAnalyser();an.fftSize=256;src.connect(an);an.connect(ctx.destination)}ctx.resume()};
+au.onpause=()=>document.getElementById('pi').innerHTML=PLAY;
+
+function tick(){
+ const t=au.currentTime||0;
+ if(au.duration){document.getElementById('fill').style.width=(t/au.duration*100)+'%';document.getElementById('now').textContent=fmt(t)}
+ let v=T.findIndex((x,i)=>t>=x.start&&t<(T[i+1]?T[i+1].start:1e9));
+ if(v!==curV&&v>=0){curV=v;txt.querySelectorAll('.v').forEach((e,i)=>e.classList.toggle('cur',i===v));const el=txt.querySelector(`.v[data-i="${v}"]`);txt.scrollTop=el.offsetTop-txt.offsetTop-8}
+ if(v>=0){const k=T[v].words.findIndex(([a,b])=>t>=a&&t<b);const el=k>=0?txt.querySelector(`.v[data-i="${v}"] .w[data-k="${k}"]`):null;if(el!==curW){curW&&curW.classList.remove('lit');el&&el.classList.add('lit');curW=el}}
+ draw();requestAnimationFrame(tick);
+}
+const cv=document.getElementById('wave'),g=cv.getContext('2d'),dpr=devicePixelRatio||1;
+function size(){cv.width=cv.clientWidth*dpr;cv.height=54*dpr}size();addEventListener('resize',size);
+const buf=new Uint8Array(128);let lvl=0;
+function draw(){
+ const w=cv.width/dpr,h=54;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+ let l=0;if(an&&!au.paused){an.getByteFrequencyData(buf);l=buf.slice(2,40).reduce((a,b)=>a+b,0)/38/255}
+ lvl+=(l-lvl)*.18;const ts=performance.now();
+ for(let k=0;k<3;k++){g.beginPath();for(let x=0;x<=w;x+=2){const env=Math.pow(Math.sin(x/w*Math.PI),1.5);const amp=(2+lvl*h*.75)*env*(.6+.4*Math.sin(ts/140+x/24+k));const y=h/2+Math.sin(x/(12+k*6)+ts/(230-k*40)+k*1.7)*amp;x?g.lineTo(x,y):g.moveTo(x,y)}
+ g.strokeStyle=k?'#b98552':'#f2c290';g.globalAlpha=k?.45:1;g.lineWidth=k?1.1:2;g.shadowColor='#f2c290';g.shadowBlur=14;g.stroke()}
+ g.globalAlpha=1;
+}
+tick();
+</script>
+</body>
+</html>

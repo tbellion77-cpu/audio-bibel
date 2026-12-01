@@ -1,0 +1,53 @@
+// Automatisch erzeugt: Duoton-Hintergründe je Theme.
+export const IMAGE_KEYS = ["hero", "player", "psalm", "rays", "scroll", "olive", "smoke", "temple", "stars", "water"] as const;
+export type ImageKey = (typeof IMAGE_KEYS)[number];
+export const IMAGES: Record<string, Record<ImageKey, number>> = {
+  weihrauch: {
+    hero: require('../../assets/img/hero-weihrauch.jpg'),
+    player: require('../../assets/img/player-weihrauch.jpg'),
+    psalm: require('../../assets/img/psalm-weihrauch.jpg'),
+    rays: require('../../assets/img/rays-weihrauch.jpg'),
+    scroll: require('../../assets/img/scroll-weihrauch.jpg'),
+    olive: require('../../assets/img/olive-weihrauch.jpg'),
+    smoke: require('../../assets/img/smoke-weihrauch.jpg'),
+    temple: require('../../assets/img/temple-weihrauch.jpg'),
+    stars: require('../../assets/img/stars-weihrauch.jpg'),
+    water: require('../../assets/img/water-weihrauch.jpg'),
+  },
+  blattgold: {
+    hero: require('../../assets/img/hero-blattgold.jpg'),
+    player: require('../../assets/img/player-blattgold.jpg'),
+    psalm: require('../../assets/img/psalm-blattgold.jpg'),
+    rays: require('../../assets/img/rays-blattgold.jpg'),
+    scroll: require('../../assets/img/scroll-blattgold.jpg'),
+    olive: require('../../assets/img/olive-blattgold.jpg'),
+    smoke: require('../../assets/img/smoke-blattgold.jpg'),
+    temple: require('../../assets/img/temple-blattgold.jpg'),
+    stars: require('../../assets/img/stars-blattgold.jpg'),
+    water: require('../../assets/img/water-blattgold.jpg'),
+  },
+  perlmutt: {
+    hero: require('../../assets/img/hero-perlmutt.jpg'),
+    player: require('../../assets/img/player-perlmutt.jpg'),
+    psalm: require('../../assets/img/psalm-perlmutt.jpg'),
+    rays: require('../../assets/img/rays-perlmutt.jpg'),
+    scroll: require('../../assets/img/scroll-perlmutt.jpg'),
+    olive: require('../../assets/img/olive-perlmutt.jpg'),
+    smoke: require('../../assets/img/smoke-perlmutt.jpg'),
+    temple: require('../../assets/img/temple-perlmutt.jpg'),
+    stars: require('../../assets/img/stars-perlmutt.jpg'),
+    water: require('../../assets/img/water-perlmutt.jpg'),
+  },
+  rose: {
+    hero: require('../../assets/img/hero-rose.jpg'),
+    player: require('../../assets/img/player-rose.jpg'),
+    psalm: require('../../assets/img/psalm-rose.jpg'),
+    rays: require('../../assets/img/rays-rose.jpg'),
+    scroll: require('../../assets/img/scroll-rose.jpg'),
+    olive: require('../../assets/img/olive-rose.jpg'),
+    smoke: require('../../assets/img/smoke-rose.jpg'),
+    temple: require('../../assets/img/temple-rose.jpg'),
+    stars: require('../../assets/img/stars-rose.jpg'),
+    water: require('../../assets/img/water-rose.jpg'),
+  },
+};

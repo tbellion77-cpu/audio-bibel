@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stimmenwahl</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display&family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#100c09;--bg2:#2d2016;--acc:#b98552;--glow:#f2c290;--ink:#f1e4d2;--mute:rgba(241,228,210,.6);--glass:rgba(255,255,255,.06);--line:rgba(255,255,255,.12)}
+body{background:radial-gradient(120% 60% at 50% 0%,var(--bg2),var(--bg) 70%);min-height:100vh;color:var(--ink);font-family:Inter,sans-serif;padding:32px 16px 48px}
+.wrap{max-width:600px;margin:0 auto}
+h1{font-family:'Playfair Display',serif;font-weight:400;font-size:30px;text-align:center}
+.sub{text-align:center;color:var(--mute);font-size:13px;margin:6px 0 22px;line-height:1.6}
+.txt{font-family:'Cormorant Garamond',serif;font-size:22px;line-height:1.55;background:var(--glass);border:1px solid var(--line);border-radius:24px;padding:20px 22px;margin-bottom:18px}
+.txt sup{font-family:Inter;font-size:10px;color:var(--acc);margin:0 3px 0 6px}
+.w{color:rgba(241,228,210,.45);transition:color .12s,text-shadow .12s}
+.w.done{color:var(--ink)}
+.w.lit{color:var(--glow);text-shadow:0 0 14px var(--glow)}
+.list{display:grid;gap:10px}
+.v{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:20px;background:var(--glass);border:1px solid var(--line);cursor:pointer;transition:.25s}
+.v:hover{border-color:rgba(242,194,144,.4)}
+.v.on{border-color:var(--acc);box-shadow:0 0 22px rgba(242,194,144,.25)}
+.pl{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--acc);flex:none}
+.v.on .pl{box-shadow:0 0 16px var(--glow)}
+.pl svg{width:16px;fill:var(--ink)}
+.v b{font-weight:500;font-size:15px;display:block}
+.v small{color:var(--mute);font-size:12px}
+.v .t{margin-left:auto;font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums}
+.bar{height:2px;background:var(--line);border-radius:2px;margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--glow);box-shadow:0 0 6px var(--glow)}
+.info{flex:1;min-width:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <h1>Welche Stimme liest Ihre Bibel?</h1>
+ <p class="sub">Psalm 23, 1–3 · Luther 1912 · ElevenLabs Eleven v4<br>Jede Stimme antippen und mitlesen. Die Wortmarken stammen direkt von ElevenLabs.</p>
+ <div class="txt" id="txt"></div>
+ <div class="list" id="list"></div>
+</div>
+<audio id="au"></audio>
+<script>
+const au=document.getElementById('au'),txt=document.getElementById('txt'),list=document.getElementById('list');
+const PLAY='<path d="M8 5v14l11-7z"/>',PAUSE='<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>';
+let data,words=[],times=[],cur=-1,litK=-1;
+fetch('eleven/index.json').then(r=>r.json()).then(d=>{
+ data=d;
+ let k=0;
+ txt.innerHTML=d.text.map((v,i)=>`<sup>${i+1}</sup>`+v.split(' ').map(w=>`<span class="w" data-k="${k++}">${w}</span>`).join(' ')).join(' ');
+ words=[...txt.querySelectorAll('.w')];
+ d.voices.forEach((v,i)=>{const el=document.createElement('div');el.className='v';el.innerHTML=`<div class="pl"><svg viewBox="0 0 24 24">${PLAY}</svg></div><div class="info"><b>${v.name}</b><small>${v.desc}</small><div class="bar"><i></i></div></div><span class="t">–</span>`;el.onclick=()=>pick(i);list.appendChild(el)});
+});
+async function pick(i){
+ const els=[...list.children];
+ if(i===cur){au.paused?au.play():au.pause();return}
+ cur=i;els.forEach((e,k)=>e.classList.toggle('on',k===i));
+ const v=data.voices[i],a=await (await fetch(v.align)).json();
+ times=[];let start=null,end=0;
+ a.characters.forEach((c,j)=>{if(c===' '){if(start!==null){times.push([start,end]);start=null}}else{if(start===null)start=a.character_start_times_seconds[j];end=a.character_end_times_seconds[j]}});
+ if(start!==null)times.push([start,end]);
+ words.forEach(w=>w.classList.remove('lit','done'));litK=-1;
+ au.src=v.audio;au.play();
+}
+au.onplay=au.onpause=()=>{[...list.children].forEach((e,k)=>e.querySelector('svg').innerHTML=(k===cur&&!au.paused)?PAUSE:PLAY)};
+au.onloadedmetadata=()=>{list.children[cur].querySelector('.t').textContent=au.duration.toFixed(1)+' s'};
+(function tick(){
+ if(cur>=0&&times.length){
+  const t=au.currentTime,k=times.findIndex(([a,b],j)=>t>=a&&t<(times[j+1]?times[j+1][0]:b+.3));
+  if(k!==litK){words.forEach((w,j)=>{w.classList.toggle('done',k>=0&&j<k);w.classList.toggle('lit',j===k)});litK=k}
+  const bar=list.children[cur].querySelector('.bar i');if(au.duration)bar.style.width=(t/au.duration*100)+'%';
+ }
+ requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

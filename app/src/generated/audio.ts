@@ -1,0 +1,37 @@
+// Automatisch erzeugt von pipeline/export-app.mjs – nicht von Hand ändern.
+export const AUDIO_BOOK = 'PRO';
+export const AUDIO_VOICE = 'Thomas';
+export const AUDIO: Record<number, number> = {
+  1: require('../../assets/audio/PRO/01.mp3'),
+  2: require('../../assets/audio/PRO/02.mp3'),
+  3: require('../../assets/audio/PRO/03.mp3'),
+  4: require('../../assets/audio/PRO/04.mp3'),
+  5: require('../../assets/audio/PRO/05.mp3'),
+  6: require('../../assets/audio/PRO/06.mp3'),
+  7: require('../../assets/audio/PRO/07.mp3'),
+  8: require('../../assets/audio/PRO/08.mp3'),
+  9: require('../../assets/audio/PRO/09.mp3'),
+  10: require('../../assets/audio/PRO/10.mp3'),
+  11: require('../../assets/audio/PRO/11.mp3'),
+  12: require('../../assets/audio/PRO/12.mp3'),
+  13: require('../../assets/audio/PRO/13.mp3'),
+  14: require('../../assets/audio/PRO/14.mp3'),
+  15: require('../../assets/audio/PRO/15.mp3'),
+  16: require('../../assets/audio/PRO/16.mp3'),
+  17: require('../../assets/audio/PRO/17.mp3'),
+  18: require('../../assets/audio/PRO/18.mp3'),
+  19: require('../../assets/audio/PRO/19.mp3'),
+  20: require('../../assets/audio/PRO/20.mp3'),
+  21: require('../../assets/audio/PRO/21.mp3'),
+  22: require('../../assets/audio/PRO/22.mp3'),
+  23: require('../../assets/audio/PRO/23.mp3'),
+  24: require('../../assets/audio/PRO/24.mp3'),
+  25: require('../../assets/audio/PRO/25.mp3'),
+  26: require('../../assets/audio/PRO/26.mp3'),
+  27: require('../../assets/audio/PRO/27.mp3'),
+  28: require('../../assets/audio/PRO/28.mp3'),
+  29: require('../../assets/audio/PRO/29.mp3'),
+  30: require('../../assets/audio/PRO/30.mp3'),
+  31: require('../../assets/audio/PRO/31.mp3'),
+};
+export const TIMINGS: Record<number, { d: number; v: [number, number, number[]][] }> = require('../../assets/audio/PRO/timings.json');
