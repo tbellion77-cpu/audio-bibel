@@ -68,13 +68,74 @@ jobs:
       - name: Gradle assembleRelease
         working-directory: app/android
         run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a
-      - name: APK als Release veröffentlichen
+      - run: cp android/app/build/outputs/apk/release/app-release.apk Audio-Bibel.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: app/Audio-Bibel.apk
+          retention-days: 3
+
+  ios:
+    name: iOS-IPA (unsigniert, zum Sideloaden)
+    runs-on: macos-26
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci --legacy-peer-deps
+      - run: npx expo prebuild --platform ios
+      - name: Xcode-Build ohne Signatur
+        working-directory: app/ios
+        run: |
+          WS=$(ls -d *.xcworkspace | head -1)
+          SCHEME=${WS%.xcworkspace}
+          echo "Workspace: $WS / Scheme: $SCHEME"
+          xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build | tail -40
+      - name: IPA verpacken
+        run: |
+          APP=$(ls -d ios/build/Build/Products/Release-iphoneos/*.app | head -1)
+          mkdir -p Payload && cp -R "$APP" Payload/
+          zip -qry Audio-Bibel.ipa Payload
+          ls -la Audio-Bibel.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios
+          path: app/Audio-Bibel.ipa
+          retention-days: 3
+
+  release:
+    name: Testversion veröffentlichen
+    needs: [android, ios]
+    if: ${{ always() && (needs.android.result == 'success' || needs.ios.result == 'success') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - name: Release erstellen
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          cp android/app/build/outputs/apk/release/app-release.apk Audio-Bibel.apk
+          ls -la out
           gh release delete test --yes --cleanup-tag || true
-          gh release create test Audio-Bibel.apk \
+          gh release create test out/* \
             --title "Audio-Bibel · Testversion" \
-            --notes "Android-Testversion (Build ${{ github.run_number }}). APK herunterladen, öffnen und die Installation aus dieser Quelle erlauben." \
-            --prerelease
+            --prerelease \
+            --notes "Testversion (Build ${{ github.run_number }}).
+
+          **Android:** Audio-Bibel.apk herunterladen, öffnen, Installation aus dieser Quelle erlauben.
+
+          **iPhone (Sideload):** Audio-Bibel.ipa ist unsigniert. Mit AltStore, SideStore oder Sideloadly und der eigenen Apple-ID installieren. Mit kostenloser Apple-ID läuft die App 7 Tage und muss dann im Tool erneuert werden."
