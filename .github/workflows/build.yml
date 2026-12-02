@@ -138,12 +138,12 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           ls -la out
-          gh release delete test --yes --cleanup-tag || true
-          gh release create test out/* \
+          # Release nur anlegen, wenn es fehlt; Dateien einzeln ersetzen.
+          # So bleibt z. B. die letzte IPA erhalten, falls der iOS-Build einmal ausfällt.
+          gh release view test >/dev/null 2>&1 || gh release create test \
             --title "Audio-Bibel · Testversion" \
             --prerelease \
-            --notes "Testversion (Build ${{ github.run_number }}).
-
-          **Android:** Audio-Bibel.apk herunterladen, öffnen, Installation aus dieser Quelle erlauben.
+            --notes "**Android:** Audio-Bibel.apk herunterladen, öffnen, Installation aus dieser Quelle erlauben.
 
           **iPhone (Sideload):** Audio-Bibel.ipa ist unsigniert. Mit AltStore, SideStore oder Sideloadly und der eigenen Apple-ID installieren. Mit kostenloser Apple-ID läuft die App 7 Tage und muss dann im Tool erneuert werden."
+          gh release upload test out/* --clobber

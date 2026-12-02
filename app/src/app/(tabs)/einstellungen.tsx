@@ -29,7 +29,7 @@ export default function Einstellungen() {
                 <View style={{ marginHorizontal: 12, marginTop: 5, width: '45%', height: 3, borderRadius: 2, backgroundColor: x.ink, opacity: 0.6 }} />
                 {on && <View style={{ position: 'absolute', top: 6, right: 6, width: 18, height: 18, borderRadius: 9, backgroundColor: x.acc, alignItems: 'center', justifyContent: 'center' }}><Icon name="check" size={12} color={x.onAcc} /></View>}
               </View>
-              <T style={{ fontSize: 10.5, lineHeight: 14, textAlign: 'center', marginTop: 6, color: on ? t.ink : t.mute }}>{x.name.replace(' & ', '\n& ')}</T>
+              <T style={{ fontSize: 12, lineHeight: 15, textAlign: 'center', marginTop: 6, color: on ? t.ink : t.mute }}>{x.name.replace(' & ', '\n& ')}</T>
             </Press>
           );
         })}

@@ -1,10 +1,11 @@
 import { router, useIsFocused } from 'expo-router';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Platform, Pressable, Share, StyleSheet, Text, View, useWindowDimensions, type ListViewToken } from 'react-native';
-import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import { Equalizer } from '../../components/Equalizer';
+import { MOTION, TOUCH } from '../../design';
 import { Backdrop, EASE_OUT } from '../../components/Backdrop';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Wave } from '../../components/Wave';
 import { Image } from 'expo-image';
 import { TAB_HEIGHT } from '../../components/TabBar';
 import { Glass, Icon, Press, Segmented, T } from '../../components/ui';
@@ -78,7 +79,7 @@ export default function Entdecken() {
       <View pointerEvents="box-none" style={[styles.side, { bottom: insets.bottom + TAB_HEIGHT + 104 }]}>
         <Glass radius={26} intensity={50} style={{ padding: 4, gap: 2 }}>
           <SideButton icon="heart" label={current && liked[key(current)] ? 'Gemerkt' : 'Merken'} fill={current && liked[key(current)] ? t.glow : undefined}
-            onPress={() => current && setLiked((l) => ({ ...l, [key(current)]: !l[key(current)] }))} />
+            haptic="success" pop onPress={() => current && setLiked((l) => ({ ...l, [key(current)]: !l[key(current)] }))} />
           <SideButton icon="book" label="Kapitel mitlesen" onPress={() => current && (a.playChapter(current.chapter, current.verse), router.push('/lesen'))} />
           <SideButton icon="share" label="Teilen" onPress={() => current && Share.share({ message: `„${current.text}“ – ${bookName} ${current.chapter},${current.verse} (Luther 1912)` }).catch(() => {})} />
         </Glass>
@@ -87,14 +88,15 @@ export default function Entdecken() {
       <View pointerEvents="box-none" style={{ position: 'absolute', left: 16, right: 16, bottom: Math.max(insets.bottom, 14) + TAB_HEIGHT + 10 }}>
         <Glass radius={28} intensity={50} style={{ height: 56, flexDirection: 'row', alignItems: 'center', paddingLeft: 8, paddingRight: 6, gap: 10 }}>
           <View style={{ width: 40, height: 40, borderRadius: 20, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
-            <Image source={t.img[FEED_IMAGES[active % FEED_IMAGES.length]]} style={StyleSheet.absoluteFill} contentFit="cover" />
-            <Wave active={speaking} pulse={a.word} height={18} />
+            <Image source={t.img[FEED_IMAGES[active % FEED_IMAGES.length]]} style={StyleSheet.absoluteFill} contentFit="cover" transition={MOTION.base} />
+            <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.35)' }]} />
+            <Equalizer active={speaking} color="#ffffff" size={16} />
           </View>
           <View style={{ flex: 1 }}>
             <T kind="bold" style={{ fontSize: 13 }}>{VOICE_NAME} {speaking ? 'liest' : paused ? 'pausiert' : 'bereit'}</T>
             <T style={{ fontSize: 12, color: t.mute }} numberOfLines={1}>{current ? `${bookName} ${current.chapter},${current.verse}` : ''} · Auto-Weiter <Text style={{ color: t.glow }}>{auto ? 'an' : 'aus'}</Text></T>
           </View>
-          <Press label={paused || !speaking ? 'Abspielen' : 'Pause'} onPress={() => { if (!started) { setStarted(true); return; } setPaused((p) => { const n = !p; if (n) a.pause(); return n; }); }}>
+          <Press haptic="action" label={paused || !speaking ? 'Abspielen' : 'Pause'} onPress={() => { if (!started) { setStarted(true); return; } setPaused((p) => { const n = !p; if (n) a.pause(); return n; }); }}>
             <View style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Icon name={paused || !started ? 'play' : 'pause'} size={20} /></View>
           </Press>
         </Glass>
@@ -145,13 +147,18 @@ const Card = memo(function Card({ item, index, t, height, width, on, word, onTap
   );
 });
 
-function SideButton({ icon, label, onPress, fill }: { icon: 'heart' | 'book' | 'share'; label: string; onPress: () => void; fill?: string }) {
+function SideButton({ icon, label, onPress, fill, haptic: h = 'tap', pop }: { icon: 'heart' | 'book' | 'share'; label: string; onPress: () => void; fill?: string; haptic?: 'tap' | 'success'; pop?: boolean }) {
   const t = useSettings().t;
+  const k = useSharedValue(1);
+  useEffect(() => {
+    if (pop && fill) k.value = withSequence(withTiming(1.28, { duration: MOTION.fast, easing: MOTION.easeOut }), withSpring(1, MOTION.spring));
+  }, [fill, pop, k]);
+  const s = useAnimatedStyle(() => ({ transform: [{ scale: k.value }] }));
   return (
-    <Press onPress={onPress} label={label} scaleTo={0.86}>
-      <View style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+    <Press onPress={onPress} label={label} haptic={h} selected={pop ? !!fill : undefined} scaleTo={0.86}>
+      <Animated.View style={[{ width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center' }, s]}>
         <Icon name={icon} size={21} color={fill ?? t.ink} fill={fill} />
-      </View>
+      </Animated.View>
     </Press>
   );
 }

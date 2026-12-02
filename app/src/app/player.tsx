@@ -1,7 +1,9 @@
 import { router } from 'expo-router';
 import { useEffect } from 'react';
 import { Share, StyleSheet, View } from 'react-native';
-import Animated, { Easing, FadeInDown, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import Animated, { Easing, FadeIn, FadeInDown, FadeOut, runOnJS, useAnimatedStyle, useSharedValue, withRepeat, withSpring, withTiming } from 'react-native-reanimated';
+import { haptic, MOTION, TOUCH } from '../design';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Backdrop, EASE_OUT } from '../components/Backdrop';
 import { Glass, Icon, Press, RoundButton, T } from '../components/ui';
@@ -28,8 +30,20 @@ export default function Player() {
 
   const verseText = verses[a.verse - 1] ?? '';
 
+  // Nach unten wischen schließt den Player: ab 140 px oder bei schnellem Wisch (Schwung).
+  const dy = useSharedValue(0);
+  const close = () => { haptic.soft(); router.back(); };
+  const pan = Gesture.Pan().activeOffsetY(12).failOffsetX([-24, 24])
+    .onUpdate((e) => { dy.value = e.translationY > 0 ? e.translationY : e.translationY * 0.15; })
+    .onEnd((e) => {
+      if (e.translationY > 140 || e.velocityY > 900) { dy.value = withTiming(900, { duration: MOTION.base }); runOnJS(close)(); }
+      else dy.value = withSpring(0, MOTION.spring);
+    });
+  const sheetS = useAnimatedStyle(() => ({ transform: [{ translateY: dy.value }], opacity: 1 - Math.min(dy.value / 900, 0.4) }));
+
   return (
-    <View style={{ flex: 1, backgroundColor: t.bg }}>
+    <GestureDetector gesture={pan}>
+    <Animated.View style={[{ flex: 1, backgroundColor: t.bg }, sheetS]}>
       <Backdrop image="sinai" position="top" shade={0.55} particles={10} active={a.playing} />
 
       <View style={[styles.bar, { top: insets.top + 6 }]}>
@@ -50,7 +64,9 @@ export default function Player() {
             </Press>
           </View>
 
-          <T kind="serif" numberOfLines={2} style={{ fontSize: 19, lineHeight: 24, color: `${t.ink}d9` }}>„{verseText}“</T>
+          <Animated.View key={a.verse} entering={FadeIn.duration(MOTION.slow).easing(MOTION.easeOut)} exiting={FadeOut.duration(MOTION.fast)} style={{ minHeight: 48 }}>
+            <T kind="serif" numberOfLines={2} style={{ fontSize: 19, lineHeight: 24, color: `${t.ink}d9` }}>„{verseText}“</T>
+          </Animated.View>
 
           <View style={{ gap: 8 }}>
             <View style={{ height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.16)', overflow: 'hidden' }}>
@@ -63,10 +79,10 @@ export default function Player() {
           </View>
 
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-evenly' }}>
-            <Press label="Vers zurück" scaleTo={0.86} onPress={() => a.stepVerse(-1)}>
+            <Press label="Vers zurück" scaleTo={0.86} haptic="tap" onPress={() => a.stepVerse(-1)}>
               <View style={styles.skip}><Icon name="prev" size={30} /></View>
             </Press>
-            <Press label={a.playing ? 'Pause' : 'Abspielen'} scaleTo={0.9} onPress={a.toggle}>
+            <Press label={a.playing ? 'Pause' : 'Abspielen'} haptic="action" scaleTo={0.9} onPress={a.toggle}>
               <View style={{ width: 80, height: 80, alignItems: 'center', justifyContent: 'center' }}>
                 <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: 40, backgroundColor: 'rgba(255,255,255,0.12)' }, glowS]} />
                 <Icon name={a.playing ? 'pause' : 'play'} size={40} color={t.ink} />
@@ -82,7 +98,7 @@ export default function Player() {
               <View style={styles.tool}><Icon name="book" size={21} color={t.mute} /></View>
             </Press>
             <Press label="Tempo ändern" onPress={() => set({ rate: RATES[(RATES.indexOf(rate) + 1) % RATES.length] })}>
-              <View style={{ height: 36, paddingHorizontal: 16, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' }}>
+              <View style={{ height: TOUCH, paddingHorizontal: 18, borderRadius: TOUCH / 2, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' }}>
                 <T kind="bold" style={{ fontSize: 12 }}>{rate.toLocaleString('de-DE')}× Tempo</T>
               </View>
             </Press>
@@ -92,7 +108,8 @@ export default function Player() {
           </View>
         </Glass>
       </Animated.View>
-    </View>
+    </Animated.View>
+    </GestureDetector>
   );
 }
 

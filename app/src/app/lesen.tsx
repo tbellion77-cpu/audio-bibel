@@ -71,10 +71,10 @@ export default function Lesen() {
         <RoundButton icon="back" label="Zurück" onPress={() => router.back()} />
         <Glass radius={22} intensity={50} style={{ flexDirection: 'row', padding: 2 }}>
           <Press label="Tempo ändern" onPress={() => set({ rate: RATES[(RATES.indexOf(rate) + 1) % RATES.length] })}>
-            <View style={{ height: 40, minWidth: 48, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center' }}><T kind="bold" style={{ fontSize: 12 }}>{rate.toLocaleString('de-DE')}×</T></View>
+            <View style={{ height: 44, minWidth: 52, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center' }}><T kind="bold" style={{ fontSize: 12 }}>{rate.toLocaleString('de-DE')}×</T></View>
           </Press>
           <Press label="Player öffnen" onPress={() => { if (audio) { if (!live) a.playChapter(chapter, 1); router.push('/player'); } }}>
-            <View style={{ width: 44, height: 40, alignItems: 'center', justifyContent: 'center' }}><Icon name="headphones" size={19} /></View>
+            <View style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Icon name="headphones" size={19} /></View>
           </Press>
         </Glass>
       </View>
@@ -87,7 +87,7 @@ export default function Lesen() {
               <View style={{ width: `${pct * 100}%`, height: 4, borderRadius: 2, backgroundColor: t.ink }} />
             </View>
           </View>
-          <Press label={live && a.playing ? 'Pause' : 'Vorlesen'} onPress={() => audio && (live ? a.toggle() : a.playChapter(chapter, 1))}>
+          <Press label={live && a.playing ? 'Pause' : 'Vorlesen'} haptic="action" onPress={() => audio && (live ? a.toggle() : a.playChapter(chapter, 1))}>
             <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: audio ? t.ink : t.line, alignItems: 'center', justifyContent: 'center' }}>
               <Icon name={live && a.playing ? 'pause' : 'play'} size={18} color={t.bg} />
             </View>

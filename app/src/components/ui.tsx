@@ -1,9 +1,9 @@
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
-import * as Haptics from 'expo-haptics';
-import type { ReactNode } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import { haptic, MOTION, RADIUS, TOUCH, TYPE } from '../design';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { useTheme } from '../state';
 import { FONT, GLASS } from '../theme';
@@ -24,27 +24,42 @@ export function Glass({ children, style, radius = 24, intensity = 40 }: { childr
   );
 }
 
-/** Kapsel-Umschalter (z. B. „Für dich / Fortlaufend“). */
+/** Kapsel-Umschalter mit gleitendem Glas-Pill (z. B. „Für dich / Fortlaufend“). */
 export function Segmented<K extends string>({ options, value, onChange }: { options: { key: K; label: string }[]; value: K; onChange: (k: K) => void }) {
   const t = useTheme();
+  const reduce = useReducedMotion();
+  const [boxes, setBoxes] = useState<Record<string, { x: number; w: number }>>({});
+  const x = useSharedValue(0);
+  const w = useSharedValue(0);
+  const box = boxes[value];
+  useEffect(() => {
+    if (!box) return;
+    const cfg = reduce ? { duration: 0 } : undefined;
+    x.value = cfg ? withTiming(box.x, cfg) : withSpring(box.x, MOTION.spring);
+    w.value = cfg ? withTiming(box.w, cfg) : withSpring(box.w, MOTION.spring);
+  }, [box?.x, box?.w, reduce, x, w]); // eslint-disable-line react-hooks/exhaustive-deps
+  const pill = useAnimatedStyle(() => ({ width: w.value, transform: [{ translateX: x.value }] }));
   return (
-    <Glass radius={999} style={{ flexDirection: 'row', padding: 4 }}>
+    <Glass radius={RADIUS.pill} style={{ flexDirection: 'row', padding: 4 }}>
+      {box && <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 4, height: TOUCH, borderRadius: TOUCH / 2, backgroundColor: t.ink }, pill]} />}
       {options.map((o) => {
         const on = o.key === value;
         return (
-          <Press key={o.key} label={o.label} onPress={() => onChange(o.key)} scaleTo={0.95}>
-            <View style={{ height: 36, paddingHorizontal: 18, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? t.ink : 'transparent' }}>
-              <T kind={on ? 'bold' : 'medium'} style={{ fontSize: 13, color: on ? t.bg : t.ink }}>{o.label}</T>
-            </View>
-          </Press>
+          <View key={o.key} onLayout={(e) => { const { x: lx, width } = e.nativeEvent.layout; setBoxes((b) => ({ ...b, [o.key]: { x: lx, w: width } })); }}>
+            <Press label={o.label} selected={on} onPress={() => { if (!on) onChange(o.key); }} scaleTo={0.95}>
+              <View style={{ height: TOUCH, paddingHorizontal: 20, borderRadius: TOUCH / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: !box && on ? t.ink : 'transparent' }}>
+                <T kind={on ? 'bold' : 'medium'} style={{ fontSize: TYPE.label, color: on ? t.bg : t.ink }}>{o.label}</T>
+              </View>
+            </Press>
+          </View>
         );
       })}
     </Glass>
   );
 }
 
-/** Druckbares Element mit sanftem Einsinken (scale 0.96) und leichter Haptik. */
-export function Press({ children, onPress, style, haptic = true, label, scaleTo = 0.96 }: { children: ReactNode; onPress?: () => void; style?: StyleProp<ViewStyle>; haptic?: boolean; label?: string; scaleTo?: number }) {
+/** Druckbares Element: sinkt leicht ein (Feder), gibt Haptik nach Bedeutung, meldet Auswahl an Screenreader. */
+export function Press({ children, onPress, style, haptic: h = 'tap', label, scaleTo = MOTION.pressScale, selected }: { children: ReactNode; onPress?: () => void; style?: StyleProp<ViewStyle>; haptic?: false | 'tap' | 'action' | 'success'; label?: string; scaleTo?: number; selected?: boolean }) {
   const s = useSharedValue(1);
   const a = useAnimatedStyle(() => ({ transform: [{ scale: s.value }] }));
   const flat = StyleSheet.flatten(style) ?? {};
@@ -54,10 +69,11 @@ export function Press({ children, onPress, style, haptic = true, label, scaleTo 
       style={outer}
       accessibilityRole="button"
       accessibilityLabel={label}
-      onPressIn={() => { s.value = withTiming(scaleTo, { duration: 90 }); }}
-      onPressOut={() => { s.value = withSpring(1, { damping: 14, stiffness: 260 }); }}
-      onPress={() => { if (haptic && Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {}); onPress?.(); }}
-      hitSlop={8}
+      aria-selected={selected}
+      onPressIn={() => { s.value = withTiming(scaleTo, { duration: 90, easing: MOTION.easeOut }); }}
+      onPressOut={() => { s.value = withSpring(1, MOTION.spring); }}
+      onPress={() => { if (h) haptic[h](); onPress?.(); }}
+      hitSlop={6}
     >
       <Animated.View style={[a, style]}>{children}</Animated.View>
     </Pressable>

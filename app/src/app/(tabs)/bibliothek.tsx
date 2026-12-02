@@ -57,7 +57,7 @@ export default function Bibliothek() {
           <Pressable key={b.id} onPress={() => router.push({ pathname: '/buch/[id]', params: { id: b.id } })}
             style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, height: 54, borderTopWidth: i ? StyleSheet.hairlineWidth : 0, borderColor: t.line, backgroundColor: pressed ? t.glass : 'transparent' })}>
             <T kind="serifBold" style={{ fontSize: 19, flex: 1 }}>{b.name}</T>
-            {hasAudio(b.id) && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginRight: 10, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10, backgroundColor: `${t.acc}30` }}><Icon name="headphones" size={12} color={t.glow} /><T style={{ fontSize: 10.5, color: t.glow }}>Hörbuch</T></View>}
+            {hasAudio(b.id) && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginRight: 10, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10, backgroundColor: `${t.acc}30` }}><Icon name="headphones" size={12} color={t.glow} /><T style={{ fontSize: 11, color: t.glow }}>Hörbuch</T></View>}
             <T style={{ fontSize: 12, color: t.mute }}>{b.c.length} Kap.</T>
           </Pressable>
         ))}

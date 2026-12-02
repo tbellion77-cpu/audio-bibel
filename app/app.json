@@ -6,38 +6,54 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "automatic",
-    "backgroundColor": "#100c09",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0c0d12",
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.bellion.audiobibel",
-      "infoPlist": { "ITSAppUsesNonExemptEncryption": false }
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "com.bellion.audiobibel",
       "adaptiveIcon": {
-        "backgroundColor": "#100c09",
+        "backgroundColor": "#0c0d12",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": true,
+      "softwareKeyboardLayoutMode": "pan"
     },
     "web": {
       "favicon": "./assets/favicon.png",
       "output": "single",
       "name": "Audio-Bibel",
       "shortName": "Audio-Bibel",
-      "themeColor": "#100c09",
-      "backgroundColor": "#100c09"
+      "themeColor": "#0c0d12",
+      "backgroundColor": "#0c0d12"
     },
     "plugins": [
       "expo-router",
-      ["expo-audio", { "microphonePermission": false, "enableBackgroundPlayback": true }],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "enableBackgroundPlayback": true
+        }
+      ],
       "expo-image",
       "expo-font",
       "expo-asset",
-      ["expo-splash-screen", { "backgroundColor": "#100c09", "image": "./assets/splash-icon.png", "imageWidth": 120 }]
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#0c0d12",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 120
+        }
+      ]
     ]
   }
 }
