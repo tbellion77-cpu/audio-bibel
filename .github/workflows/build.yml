@@ -11,15 +11,10 @@ concurrency:
 
 jobs:
   web:
-    name: Web-App (GitHub Pages)
+    name: Web-App bauen
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     defaults:
       run:
         working-directory: app
@@ -40,6 +35,18 @@ jobs:
       - uses: actions/upload-pages-artifact@v4
         with:
           path: app/dist
+
+  pages:
+    name: Web-App veröffentlichen (GitHub Pages)
+    needs: web
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
         uses: actions/deploy-pages@v4
 
