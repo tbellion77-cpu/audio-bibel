@@ -123,6 +123,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: out
+          pattern: '{android,ios}'
           merge-multiple: true
       - name: Release erstellen
         env:
