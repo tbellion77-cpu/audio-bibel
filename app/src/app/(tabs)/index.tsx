@@ -5,7 +5,9 @@ import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withTiming } from '
 import { Backdrop, EASE_OUT } from '../../components/Backdrop';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Wave } from '../../components/Wave';
-import { Glass, Icon, Press, T } from '../../components/ui';
+import { Image } from 'expo-image';
+import { TAB_HEIGHT } from '../../components/TabBar';
+import { Glass, Icon, Press, Segmented, T } from '../../components/ui';
 import { AUDIO_BOOK, bookById, feedItems, VOICE_NAME, type FeedItem } from '../../data';
 import { useAudio, useSettings } from '../../state';
 import { FONT, type Theme } from '../../theme';
@@ -69,32 +71,33 @@ export default function Entdecken() {
       />
 
       <View pointerEvents="box-none" style={[styles.top, { paddingTop: insets.top + 8 }]}>
-        <View style={{ flexDirection: 'row', gap: 22 }}>
-          {(['fy', 'seq'] as const).map((m) => (
-            <Pressable key={m} onPress={() => { setMode(m); setActive(0); list.current?.scrollToOffset({ offset: 0, animated: false }); }}>
-              <T kind="medium" style={{ fontSize: 15, color: mode === m ? t.ink : t.mute }}>{m === 'fy' ? 'Für dich' : 'Fortlaufend'}</T>
-              <View style={{ height: 2, marginTop: 5, borderRadius: 1, backgroundColor: mode === m ? t.acc : 'transparent' }} />
-            </Pressable>
-          ))}
-        </View>
+        <Segmented value={mode} onChange={(m) => { setMode(m); setActive(0); list.current?.scrollToOffset({ offset: 0, animated: false }); }}
+          options={[{ key: 'fy', label: 'Für dich' }, { key: 'seq', label: 'Fortlaufend' }]} />
       </View>
 
-      <View pointerEvents="box-none" style={[styles.side, { bottom: insets.bottom + 200 }]}>
-        <SideButton icon="heart" label={current && liked[key(current)] ? 'Gemerkt' : 'Merken'} fill={current && liked[key(current)] ? t.glow : undefined}
-          onPress={() => current && setLiked((l) => ({ ...l, [key(current)]: !l[key(current)] }))} />
-        <SideButton icon="book" label="Kapitel" onPress={() => current && (a.playChapter(current.chapter, current.verse), router.push('/lesen'))} />
-        <SideButton icon="share" label="Teilen" onPress={() => current && Share.share({ message: `„${current.text}“ – ${bookName} ${current.chapter},${current.verse} (Luther 1912)` }).catch(() => {})} />
+      <View pointerEvents="box-none" style={[styles.side, { bottom: insets.bottom + TAB_HEIGHT + 104 }]}>
+        <Glass radius={26} intensity={50} style={{ padding: 4, gap: 2 }}>
+          <SideButton icon="heart" label={current && liked[key(current)] ? 'Gemerkt' : 'Merken'} fill={current && liked[key(current)] ? t.glow : undefined}
+            onPress={() => current && setLiked((l) => ({ ...l, [key(current)]: !l[key(current)] }))} />
+          <SideButton icon="book" label="Kapitel mitlesen" onPress={() => current && (a.playChapter(current.chapter, current.verse), router.push('/lesen'))} />
+          <SideButton icon="share" label="Teilen" onPress={() => current && Share.share({ message: `„${current.text}“ – ${bookName} ${current.chapter},${current.verse} (Luther 1912)` }).catch(() => {})} />
+        </Glass>
       </View>
 
-      <View pointerEvents="box-none" style={{ position: 'absolute', left: 22, right: 22, bottom: insets.bottom + 92 }}>
-        <Wave active={speaking} pulse={a.word} height={40} />
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 4 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <View style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: t.acc }} />
-            <T style={{ fontSize: 12, color: t.mute }}>{VOICE_NAME} liest</T>
+      <View pointerEvents="box-none" style={{ position: 'absolute', left: 16, right: 16, bottom: Math.max(insets.bottom, 14) + TAB_HEIGHT + 10 }}>
+        <Glass radius={28} intensity={50} style={{ height: 56, flexDirection: 'row', alignItems: 'center', paddingLeft: 8, paddingRight: 6, gap: 10 }}>
+          <View style={{ width: 40, height: 40, borderRadius: 20, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
+            <Image source={t.img[FEED_IMAGES[active % FEED_IMAGES.length]]} style={StyleSheet.absoluteFill} contentFit="cover" />
+            <Wave active={speaking} pulse={a.word} height={18} />
           </View>
-          <T style={{ fontSize: 12, color: t.mute }}>Auto-Weiter <Text style={{ color: t.glow }}>{auto ? 'an' : 'aus'}</Text></T>
-        </View>
+          <View style={{ flex: 1 }}>
+            <T kind="bold" style={{ fontSize: 13 }}>{VOICE_NAME} {speaking ? 'liest' : paused ? 'pausiert' : 'bereit'}</T>
+            <T style={{ fontSize: 12, color: t.mute }} numberOfLines={1}>{current ? `${bookName} ${current.chapter},${current.verse}` : ''} · Auto-Weiter <Text style={{ color: t.glow }}>{auto ? 'an' : 'aus'}</Text></T>
+          </View>
+          <Press label={paused || !speaking ? 'Abspielen' : 'Pause'} onPress={() => { if (!started) { setStarted(true); return; } setPaused((p) => { const n = !p; if (n) a.pause(); return n; }); }}>
+            <View style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Icon name={paused || !started ? 'play' : 'pause'} size={20} /></View>
+          </Press>
+        </Glass>
       </View>
 
       {paused && started && (
@@ -116,26 +119,27 @@ export default function Entdecken() {
   );
 }
 
-const FEED_IMAGES = ['scroll', 'olive', 'rays', 'water', 'stars', 'psalm', 'smoke', 'temple', 'hero'] as const;
+const FEED_IMAGES = ['sea', 'sinai', 'wheat', 'dunes', 'arch', 'lamp', 'olive', 'rays', 'water', 'stars', 'scroll', 'smoke'] as const;
 
 const Card = memo(function Card({ item, index, t, height, width, on, word, onTap }: { item: FeedItem; index: number; t: Theme; height: number; width: number; on: boolean; word: number; onTap: () => void }) {
   const show = useSharedValue(on ? 1 : 0);
   useEffect(() => { show.value = on ? withTiming(1, { duration: 520, easing: EASE_OUT }) : 0; }, [on, show]);
   const txtS = useAnimatedStyle(() => ({ opacity: show.value, transform: [{ translateY: (1 - show.value) * 14 }] }));
   const words = item.text.split(' ');
-  const fontSize = item.text.length > 160 ? 25 : item.text.length > 100 ? 28 : 31;
+  const fontSize = item.text.length > 160 ? 27 : item.text.length > 100 ? 31 : 35;
+  const bottomPad = useSafeAreaInsets().bottom + 210;
   return (
     <Pressable onPress={onTap} accessibilityLabel={`${item.text}. Tippen zum Pausieren`} style={{ height, width, justifyContent: 'center', overflow: 'hidden', backgroundColor: t.bg }}>
-      <Backdrop image={FEED_IMAGES[index % FEED_IMAGES.length]} active={on} particles={on ? 12 : 0} shade={0.9} />
-      <Animated.View style={[{ paddingLeft: 28, paddingRight: 84, paddingBottom: 70 }, txtS]}>
-        <Text style={{ fontFamily: FONT.serif, fontSize, lineHeight: fontSize * 1.3 }}>
+      <Backdrop image={FEED_IMAGES[index % FEED_IMAGES.length]} active={on} particles={on ? 10 : 0} shade={0.94} />
+      <Animated.View style={[{ position: 'absolute', left: 24, right: 84, bottom: bottomPad }, txtS]}>
+        <T kind="caps" style={{ color: `${t.ink}c7`, marginBottom: 14 }}>{bookById(AUDIO_BOOK)?.name} {item.chapter},{item.verse}</T>
+        <Text style={{ fontFamily: FONT.serif, fontSize, lineHeight: fontSize * 1.12, letterSpacing: -0.2 }}>
           {words.map((w, k) => (
-            <Text key={k} style={{ color: word === -2 || k > word ? `${t.ink}8c` : k === word ? t.glow : t.ink, textShadowColor: k === word ? t.glow : 'transparent', textShadowRadius: k === word ? 14 : 0 }}>
+            <Text key={k} style={{ color: word === -2 || k > word ? `${t.ink}73` : t.ink, textShadowColor: k === word ? t.glow : 'transparent', textShadowRadius: k === word ? 16 : 0 }}>
               {w}{k < words.length - 1 ? ' ' : ''}
             </Text>
           ))}
         </Text>
-        <T kind="caps" style={{ color: t.glow, marginTop: 18 }}>{bookById(AUDIO_BOOK)?.name} {item.chapter},{item.verse}</T>
       </Animated.View>
     </Pressable>
   );
@@ -144,19 +148,16 @@ const Card = memo(function Card({ item, index, t, height, width, on, word, onTap
 function SideButton({ icon, label, onPress, fill }: { icon: 'heart' | 'book' | 'share'; label: string; onPress: () => void; fill?: string }) {
   const t = useSettings().t;
   return (
-    <View style={{ alignItems: 'center', gap: 5 }}>
-      <Press onPress={onPress} label={label} scaleTo={0.86}>
-        <Glass radius={24} style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name={icon} size={21} color={fill ?? t.ink} fill={fill} />
-        </Glass>
-      </Press>
-      <T style={{ fontSize: 10.5, color: t.mute }}>{label}</T>
-    </View>
+    <Press onPress={onPress} label={label} scaleTo={0.86}>
+      <View style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name={icon} size={21} color={fill ?? t.ink} fill={fill} />
+      </View>
+    </Press>
   );
 }
 
 const styles = StyleSheet.create({
   top: { position: 'absolute', top: 0, left: 0, right: 0, alignItems: 'center' },
-  side: { position: 'absolute', right: 14, gap: 16, alignItems: 'center' },
+  side: { position: 'absolute', right: 14, alignItems: 'center' },
   center: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, alignItems: 'center', justifyContent: 'center' },
 });

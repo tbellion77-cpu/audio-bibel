@@ -1,6 +1,5 @@
-import { CormorantGaramond_500Medium, CormorantGaramond_600SemiBold } from '@expo-google-fonts/cormorant-garamond';
-import { Inter_400Regular, Inter_500Medium } from '@expo-google-fonts/inter';
-import { PlayfairDisplay_400Regular } from '@expo-google-fonts/playfair-display';
+import { Geist_400Regular, Geist_500Medium, Geist_600SemiBold } from '@expo-google-fonts/geist';
+import { InstrumentSerif_400Regular, InstrumentSerif_400Regular_Italic } from '@expo-google-fonts/instrument-serif';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -17,7 +16,7 @@ setupPwa();
 
 function Shell() {
   const { t, ready } = useSettings();
-  const [fonts] = useFonts({ PlayfairDisplay_400Regular, CormorantGaramond_500Medium, CormorantGaramond_600SemiBold, Inter_400Regular, Inter_500Medium });
+  const [fonts] = useFonts({ InstrumentSerif_400Regular, InstrumentSerif_400Regular_Italic, Geist_400Regular, Geist_500Medium, Geist_600SemiBold });
   const go = ready && fonts;
   useEffect(() => { if (go) SplashScreen.hideAsync().catch(() => {}); }, [go]);
   if (!go) return <View style={{ flex: 1, backgroundColor: t.bg }} />;

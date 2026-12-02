@@ -1,17 +1,17 @@
-import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { ScrollView, Text, View, type ScrollViewInstance } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Wave } from '../components/Wave';
+import { Backdrop } from '../components/Backdrop';
 import { Glass, Icon, Press, RoundButton, T } from '../components/ui';
-import { AUDIO_BOOK, bookById, hasAudio, VOICE_NAME } from '../data';
+import { AUDIO_BOOK, bookById, fmt, hasAudio, VOICE_NAME } from '../data';
 import { useAudio, useSettings } from '../state';
 import { FONT } from '../theme';
 
 const RATES = [0.8, 0.9, 1, 1.1, 1.25];
 
+/** Lumen Glass: Text über den Dünen, der aktuelle Vers liegt auf einer Glasfläche. */
 export default function Lesen() {
   const { t, rate, set } = useSettings();
   const a = useAudio();
@@ -23,91 +23,77 @@ export default function Lesen() {
   const audio = hasAudio(bookId, chapter);
   const live = audio && a.chapter === chapter && !a.clip;
   const verses = book?.c[chapter - 1] ?? [];
+  const pct = live && a.duration ? a.time / a.duration : 0;
 
   const scroll = useRef<ScrollViewInstance>(null);
   const ys = useRef<number[]>([]);
   useEffect(() => {
-    if (live) scroll.current?.scrollTo({ y: Math.max(0, (ys.current[a.verse - 1] ?? 0) - 12), animated: true });
+    if (live) scroll.current?.scrollTo({ y: Math.max(0, (ys.current[a.verse - 1] ?? 0) - 150), animated: true });
   }, [a.verse, live]);
 
-  const spin = useSharedValue(0);
-  useEffect(() => {
-    spin.value = 0;
-    if (a.playing && live) spin.value = withRepeat(withTiming(360, { duration: 26000, easing: Easing.linear }), -1, false);
-  }, [a.playing, live, spin]);
-  const s1 = useAnimatedStyle(() => ({ transform: [{ rotate: `${spin.value}deg` }] }));
-  const s2 = useAnimatedStyle(() => ({ transform: [{ rotate: `${-spin.value * 1.4}deg` }] }));
+  const bottomBar = Math.max(insets.bottom, 14) + 60;
 
   return (
-    <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top + 6 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 18 }}>
-        <RoundButton icon="back" label="Zurück" onPress={() => router.back()} />
-        <T kind="medium" style={{ fontSize: 15 }}>Mitlesen</T>
-        <RoundButton icon="headphones" label="Player" onPress={() => { if (audio) { if (!live) a.playChapter(chapter, 1); router.push('/player'); } }} />
+    <View style={{ flex: 1, backgroundColor: t.bg }}>
+      <View style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 420 }}>
+        <Backdrop image="dunes" shade={1} particles={0} active={false} />
       </View>
 
-      <View style={{ height: 150, marginTop: 10, marginHorizontal: 18 }}>
-        <Animated.View style={[orb(124, t.glass), { left: 6, top: 6 }, s1]}>
-          <Image source={t.img.psalm} style={{ width: '100%', height: '100%' }} contentFit="cover" />
-          <View style={hub(t.bg, t.acc)} />
-        </Animated.View>
-        <Animated.View style={[orb(92, t.glass), { left: 96, top: 58 }, s2]}>
-          <Image source={t.img.hero} style={{ width: '100%', height: '100%' }} contentFit="cover" />
-          <View style={hub(t.bg, t.acc)} />
-        </Animated.View>
-        <View style={{ position: 'absolute', right: 0, top: 22, width: '42%', alignItems: 'flex-end' }}>
-          <T kind="display" numberOfLines={2} style={{ fontSize: 24, lineHeight: 29, textAlign: 'right' }}>{book?.name}</T>
-          <T kind="caps" style={{ color: t.glow, marginTop: 6 }}>Kapitel {chapter}</T>
-          <T style={{ color: t.mute, fontSize: 12, marginTop: 6, textAlign: 'right' }}>{audio ? `${VOICE_NAME} · Luther 1912` : 'Nur Text · Stimme folgt'}</T>
-        </View>
-      </View>
-
-      <Glass radius={26} style={{ flex: 1, marginHorizontal: 16, marginTop: 12, paddingTop: 14 }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 18, marginBottom: 6 }}>
-          <T kind="medium" style={{ fontSize: 12.5 }}>{book?.name} {chapter}</T>
-          <T style={{ fontSize: 12, color: t.mute }}>{live ? `Vers ${a.verse} / ${verses.length}` : `${verses.length} Verse`}</T>
-        </View>
-        <ScrollView ref={scroll} contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 30 }} showsVerticalScrollIndicator={false}>
-          {verses.map((v, i) => {
-            const cur = live && i === a.verse - 1;
-            const words = v.split(' ');
-            return (
-              <Text key={i} onLayout={(e) => { ys.current[i] = e.nativeEvent.layout.y; }}
-                onPress={() => audio && (live ? a.seekVerse(i + 1) : a.playChapter(chapter, i + 1))}
-                style={{ fontFamily: FONT.serif, fontSize: 20, lineHeight: 30, marginBottom: 8, color: live && !cur ? `${t.ink}59` : t.ink }}>
-                <Text style={{ fontFamily: FONT.sansMedium, fontSize: 10, color: t.acc }}>{i + 1}  </Text>
-                {cur ? words.map((w, k) => (
-                  <Text key={k} style={{ color: k === a.word ? t.glow : k < a.word ? t.ink : `${t.ink}99`, textShadowColor: k === a.word ? t.glow : 'transparent', textShadowRadius: k === a.word ? 12 : 0 }}>{w}{k < words.length - 1 ? ' ' : ''}</Text>
-                )) : v}
-              </Text>
-            );
-          })}
-        </ScrollView>
-        <View style={{ paddingHorizontal: 18, paddingBottom: 10 }}>
-          <Wave active={live && a.playing} pulse={a.word} height={40} />
-        </View>
-      </Glass>
-
-      <View style={{ flexDirection: 'row', gap: 10, marginHorizontal: 16, marginTop: 10 }}>
-        <Press style={{ flex: 1 }} label="Tempo ändern" onPress={() => set({ rate: RATES[(RATES.indexOf(rate) + 1) % RATES.length] })}>
-          <Glass radius={20} style={{ height: 64, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, gap: 12 }}>
-            <View style={{ width: 40, height: 40, borderRadius: 20, borderWidth: 2, borderColor: t.acc, alignItems: 'center', justifyContent: 'center' }}>
-              <T kind="medium" style={{ fontSize: 11.5 }}>{rate.toLocaleString('de-DE')}×</T>
+      <ScrollView ref={scroll} showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingTop: insets.top + 72, paddingHorizontal: 24, paddingBottom: bottomBar + 40 }}>
+        <T kind="display" style={{ fontSize: 42, lineHeight: 44 }}>{book?.name} {chapter}</T>
+        <T kind="medium" style={{ fontSize: 13, color: t.mute, marginTop: 4, marginBottom: 22 }}>Luther 1912 · {audio ? `gelesen von ${VOICE_NAME}` : 'Stimme folgt'}</T>
+        {verses.map((v, i) => {
+          const cur = live && i === a.verse - 1;
+          const words = v.split(' ');
+          const num = <Text style={{ fontFamily: FONT.sansBold, fontSize: 11, color: cur ? t.ink : t.mute }}>{i + 1}  </Text>;
+          const body = (
+            <Text onPress={() => audio && (live ? a.seekVerse(i + 1) : a.playChapter(chapter, i + 1))}
+              style={{ fontFamily: FONT.serif, fontSize: cur ? 24 : 21, lineHeight: cur ? 31 : 29, color: live && !cur ? (i < a.verse - 1 ? `${t.ink}66` : `${t.ink}a6`) : t.ink }}>
+              {num}
+              {cur ? words.map((w, k) => (
+                <Text key={k} style={{ color: k <= a.word ? t.ink : `${t.ink}8c`, textShadowColor: k === a.word ? t.glow : 'transparent', textShadowRadius: k === a.word ? 14 : 0 }}>{w}{k < words.length - 1 ? ' ' : ''}</Text>
+              )) : v}
+            </Text>
+          );
+          return (
+            <View key={i} onLayout={(e) => { ys.current[i] = e.nativeEvent.layout.y; }} style={{ marginBottom: 16 }}>
+              {cur ? <Glass radius={24} intensity={30} style={{ marginHorizontal: -14, padding: 14 }}>{body}</Glass> : body}
             </View>
-            <View style={{ flex: 1 }}><T style={{ fontSize: 11, color: t.mute }}>Tempo</T><T kind="medium" numberOfLines={1} style={{ fontSize: 13.5 }}>{rate === 1 ? 'Normal' : rate < 1 ? 'Ruhiger' : 'Zügiger'}</T></View>
-          </Glass>
-        </Press>
-        <Press style={{ flex: 1 }} label="Abspielen" onPress={() => audio && (live ? a.toggle() : a.playChapter(chapter, 1))}>
-          <View style={{ height: 64, borderRadius: 20, backgroundColor: audio ? t.acc : t.line, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
-            <Icon name={live && a.playing ? 'pause' : 'play'} size={18} color={t.onAcc} />
-            <T kind="medium" style={{ color: t.onAcc, fontSize: 14 }}>{!audio ? 'Stimme folgt' : live && a.playing ? 'Pause' : 'Vorlesen'}</T>
-          </View>
-        </Press>
+          );
+        })}
+      </ScrollView>
+
+      <LinearGradient pointerEvents="none" colors={[t.bg, `${t.bg}00`]} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: insets.top + 64 }} />
+      <LinearGradient pointerEvents="none" colors={[`${t.bg}00`, t.bg]} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: bottomBar + 40 }} />
+
+      <View pointerEvents="box-none" style={{ position: 'absolute', top: insets.top + 6, left: 16, right: 16, flexDirection: 'row', justifyContent: 'space-between' }}>
+        <RoundButton icon="back" label="Zurück" onPress={() => router.back()} />
+        <Glass radius={22} intensity={50} style={{ flexDirection: 'row', padding: 2 }}>
+          <Press label="Tempo ändern" onPress={() => set({ rate: RATES[(RATES.indexOf(rate) + 1) % RATES.length] })}>
+            <View style={{ height: 40, minWidth: 48, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center' }}><T kind="bold" style={{ fontSize: 12 }}>{rate.toLocaleString('de-DE')}×</T></View>
+          </Press>
+          <Press label="Player öffnen" onPress={() => { if (audio) { if (!live) a.playChapter(chapter, 1); router.push('/player'); } }}>
+            <View style={{ width: 44, height: 40, alignItems: 'center', justifyContent: 'center' }}><Icon name="headphones" size={19} /></View>
+          </Press>
+        </Glass>
       </View>
-      <View style={{ height: insets.bottom + 12 }} />
+
+      <View style={{ position: 'absolute', left: 16, right: 16, bottom: Math.max(insets.bottom, 14) }}>
+        <Glass radius={30} intensity={55} style={{ height: 60, flexDirection: 'row', alignItems: 'center', paddingLeft: 20, paddingRight: 7, gap: 12 }}>
+          <View style={{ flex: 1, gap: 7 }}>
+            <T kind="bold" style={{ fontSize: 13 }}>{!audio ? 'Nur Text · Stimme folgt' : live ? `Vers ${a.verse} · ${fmt(a.time)}` : `${verses.length} Verse · bereit`}</T>
+            <View style={{ height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.16)' }}>
+              <View style={{ width: `${pct * 100}%`, height: 4, borderRadius: 2, backgroundColor: t.ink }} />
+            </View>
+          </View>
+          <Press label={live && a.playing ? 'Pause' : 'Vorlesen'} onPress={() => audio && (live ? a.toggle() : a.playChapter(chapter, 1))}>
+            <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: audio ? t.ink : t.line, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name={live && a.playing ? 'pause' : 'play'} size={18} color={t.bg} />
+            </View>
+          </Press>
+        </Glass>
+      </View>
     </View>
   );
 }
-
-const orb = (size: number, ring: string) => ({ position: 'absolute' as const, width: size, height: size, borderRadius: size / 2, overflow: 'hidden' as const, borderWidth: 6, borderColor: ring });
-const hub = (bg: string, acc: string) => ({ position: 'absolute' as const, left: '50%' as const, top: '50%' as const, width: 18, height: 18, marginLeft: -9, marginTop: -9, borderRadius: 9, backgroundColor: bg, borderWidth: 3, borderColor: acc });

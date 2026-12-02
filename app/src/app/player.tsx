@@ -1,116 +1,103 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useEffect } from 'react';
-import { StyleSheet, View, useWindowDimensions } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withSpring, withTiming } from 'react-native-reanimated';
+import { Share, StyleSheet, View } from 'react-native';
+import Animated, { Easing, FadeInDown, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Backdrop } from '../components/Backdrop';
-import { Wave } from '../components/Wave';
+import { Backdrop, EASE_OUT } from '../components/Backdrop';
 import { Glass, Icon, Press, RoundButton, T } from '../components/ui';
 import { AUDIO_BOOK, audioChapters, bookById, fmt, VOICE_NAME } from '../data';
-import { useAudio, useTheme } from '../state';
-import { SPRING } from '../theme';
+import { useAudio, useSettings } from '../state';
 
-const STEP = 13; // Grad pro Vers auf dem Bogen
+const RATES = [0.8, 0.9, 1, 1.1, 1.25];
 
+/** Lumen Glass: Motiv füllt den Screen, darunter ein Glas-Panel mit allen Bedienelementen. */
 export default function Player() {
-  const t = useTheme();
+  const { t, rate, set } = useSettings();
   const a = useAudio();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
   const book = bookById(AUDIO_BOOK);
   const chapter = a.chapter ?? audioChapters()[0] ?? 1;
-  const R = width * 0.92;
+  const verses = book?.c[chapter - 1] ?? [];
+  const pct = a.duration ? a.time / a.duration : 0;
 
   useEffect(() => { if (!a.chapter) a.playChapter(chapter, 1); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const rot = useSharedValue(0);
-  useEffect(() => { rot.value = withSpring(-(a.verse - 1) * STEP, SPRING); }, [a.verse, rot]);
-  const arcS = useAnimatedStyle(() => ({ transform: [{ rotate: `${rot.value}deg` }] }));
-
   const pulse = useSharedValue(0);
-  useEffect(() => { pulse.value = a.playing ? withRepeat(withTiming(1, { duration: 1300, easing: Easing.inOut(Easing.sin) }), -1, true) : withTiming(0); }, [a.playing, pulse]);
-  const ringS = useAnimatedStyle(() => ({ shadowOpacity: 0.45 + pulse.value * 0.45, shadowRadius: 12 + pulse.value * 14, transform: [{ scale: 1 + pulse.value * 0.025 }] }));
+  useEffect(() => { pulse.value = a.playing ? withRepeat(withTiming(1, { duration: 1400, easing: Easing.inOut(Easing.sin) }), -1, true) : withTiming(0); }, [a.playing, pulse]);
+  const glowS = useAnimatedStyle(() => ({ opacity: 0.35 + pulse.value * 0.4, transform: [{ scale: 0.9 + pulse.value * 0.12 }] }));
 
-  const verses = book?.c[chapter - 1] ?? [];
-  const domeTop = 300;
+  const verseText = verses[a.verse - 1] ?? '';
 
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
-      <View style={[StyleSheet.absoluteFill, { bottom: domeTop - 40 }]}>
-        <Backdrop image="player" position="top" shade={1} particles={12} active={a.playing} />
-      </View>
+      <Backdrop image="sinai" position="top" shade={0.55} particles={10} active={a.playing} />
 
       <View style={[styles.bar, { top: insets.top + 6 }]}>
-        <RoundButton icon="back" label="Schließen" onPress={() => router.back()} />
-        <T kind="medium" style={{ fontSize: 15 }}>Jetzt hören</T>
+        <RoundButton icon="down" label="Schließen" onPress={() => router.back()} />
+        <View style={{ width: 40, height: 5, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.55)' }} />
         <RoundButton icon="list" label="Mitlesen" onPress={() => router.push('/lesen')} />
       </View>
 
-      {/* Vers-Bogen */}
-      <View pointerEvents="none" style={{ position: 'absolute', left: (width - R * 2) / 2, top: 0, bottom: 0, width: R * 2, justifyContent: 'flex-end' }}>
-        <Animated.View style={[{ width: R * 2, height: R * 2, marginBottom: domeTop + 20 - R * 2 }, arcS]}>
-          {verses.map((_, i) => {
-            const ang = i * STEP;
-            const on = i === a.verse - 1;
-            if (Math.abs(i - (a.verse - 1)) > 6) return null;
-            return (
-              <View key={i} style={{ position: 'absolute', left: R - 40, top: 0, width: 80, height: R * 2, alignItems: 'center', transform: [{ rotate: `${ang}deg` }] }}>
-                <T kind="caps" style={{ fontSize: on ? 11.5 : 10, color: on ? t.ink : t.mute, letterSpacing: 2 }}>Vers {i + 1}</T>
-              </View>
-            );
-          })}
-        </Animated.View>
-      </View>
-
-      {/* Kuppel */}
-      <View style={{ position: 'absolute', left: -60, right: -60, bottom: 0, height: domeTop, borderTopLeftRadius: 400, borderTopRightRadius: 400, overflow: 'hidden', borderWidth: 1, borderColor: t.line }}>
-        <LinearGradient colors={[t.bg2, t.bg]} locations={[0, 0.7]} style={StyleSheet.absoluteFill} />
-      </View>
-      <View style={{ position: 'absolute', left: width / 2 - 24, bottom: domeTop - 24, width: 0, height: 0, borderLeftWidth: 24, borderRightWidth: 24, borderTopWidth: 26, borderLeftColor: 'transparent', borderRightColor: 'transparent', borderTopColor: t.acc }} />
-
-      <View style={{ position: 'absolute', left: 0, right: 0, bottom: insets.bottom + 18, height: domeTop - 46, alignItems: 'center' }}>
-        <T kind="display" style={{ fontSize: 22, letterSpacing: 1.5 }}>{(book?.name ?? '').toUpperCase()} {chapter}</T>
-        <T kind="caps" style={{ color: t.mute, marginTop: 6 }}>Vers {a.verse} von {a.verseCount || verses.length} · {VOICE_NAME}</T>
-
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 22, marginTop: 22 }}>
-          <SkipButton icon="prev" onPress={() => a.stepVerse(-1)} label="Vers zurück" />
-          <Press onPress={a.toggle} label={a.playing ? 'Pause' : 'Abspielen'} scaleTo={0.92}>
-            <View style={{ width: 84, height: 84, borderRadius: 42, alignItems: 'center', justifyContent: 'center', backgroundColor: `${t.ink}10`, borderWidth: 1, borderColor: t.line }}>
-              <Animated.View style={[{ position: 'absolute', top: 9, left: 9, right: 9, bottom: 9, borderRadius: 40, borderWidth: 2, borderColor: t.acc, shadowColor: t.glow, shadowOffset: { width: 0, height: 0 } }, ringS]} />
-              <Icon name={a.playing ? 'pause' : 'play'} size={26} />
+      <Animated.View entering={FadeInDown.duration(480).easing(EASE_OUT)} style={{ position: 'absolute', left: 10, right: 10, bottom: Math.max(insets.bottom, 10) + 4 }}>
+        <Glass radius={40} intensity={60} style={{ paddingHorizontal: 20, paddingTop: 22, paddingBottom: 14, gap: 16 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12 }}>
+            <View style={{ flex: 1 }}>
+              <T kind="display" style={{ fontSize: 38, lineHeight: 40 }}>{book?.name} {chapter}</T>
+              <T kind="medium" style={{ fontSize: 13, color: t.mute, marginTop: 2 }}>{VOICE_NAME} · Vers {a.verse} von {a.verseCount || verses.length}</T>
             </View>
-          </Press>
-          <SkipButton icon="next" onPress={() => a.stepVerse(1)} label="Vers vor" />
-        </View>
-
-        <View style={{ alignSelf: 'stretch', paddingHorizontal: 26, marginTop: 'auto' }}>
-          <Wave active={a.playing} pulse={a.word} height={30} />
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <T style={{ fontSize: 11, color: t.mute, width: 34 }}>{fmt(a.time)}</T>
-            <View style={{ flex: 1, height: 3, borderRadius: 2, backgroundColor: t.line }}>
-              <View style={{ width: `${a.duration ? (a.time / a.duration) * 100 : 0}%`, height: 3, borderRadius: 2, backgroundColor: t.acc }} />
-            </View>
-            <T style={{ fontSize: 11, color: t.mute, width: 34, textAlign: 'right' }}>{fmt(a.duration)}</T>
+            <Press label="Vers teilen" onPress={() => Share.share({ message: `„${verseText}“ – ${book?.name} ${chapter},${a.verse} (Luther 1912)` }).catch(() => {})}>
+              <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' }}><Icon name="share" size={19} /></View>
+            </Press>
           </View>
-        </View>
-      </View>
-    </View>
-  );
-}
 
-function SkipButton({ icon, onPress, label }: { icon: 'prev' | 'next'; onPress: () => void; label: string }) {
-  const t = useTheme();
-  return (
-    <View style={{ alignItems: 'center', gap: 6 }}>
-      <Press onPress={onPress} label={label} scaleTo={0.88}>
-        <Glass radius={27} style={{ width: 54, height: 54, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={18} /></Glass>
-      </Press>
-      <T kind="caps" style={{ fontSize: 8.5, color: t.mute }}>Vers</T>
+          <T kind="serif" numberOfLines={2} style={{ fontSize: 19, lineHeight: 24, color: `${t.ink}d9` }}>„{verseText}“</T>
+
+          <View style={{ gap: 8 }}>
+            <View style={{ height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.16)', overflow: 'hidden' }}>
+              <View style={{ width: `${pct * 100}%`, height: 8, borderRadius: 4, backgroundColor: t.ink }} />
+            </View>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+              <T kind="medium" style={{ fontSize: 12, color: t.mute, fontVariant: ['tabular-nums'] }}>{fmt(a.time)}</T>
+              <T kind="medium" style={{ fontSize: 12, color: t.mute, fontVariant: ['tabular-nums'] }}>−{fmt(Math.max(0, a.duration - a.time))}</T>
+            </View>
+          </View>
+
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-evenly' }}>
+            <Press label="Vers zurück" scaleTo={0.86} onPress={() => a.stepVerse(-1)}>
+              <View style={styles.skip}><Icon name="prev" size={30} /></View>
+            </Press>
+            <Press label={a.playing ? 'Pause' : 'Abspielen'} scaleTo={0.9} onPress={a.toggle}>
+              <View style={{ width: 80, height: 80, alignItems: 'center', justifyContent: 'center' }}>
+                <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: 40, backgroundColor: 'rgba(255,255,255,0.12)' }, glowS]} />
+                <Icon name={a.playing ? 'pause' : 'play'} size={40} color={t.ink} />
+              </View>
+            </Press>
+            <Press label="Vers vor" scaleTo={0.86} onPress={() => a.stepVerse(1)}>
+              <View style={styles.skip}><Icon name="next" size={30} /></View>
+            </Press>
+          </View>
+
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Press label="Mitlesen" onPress={() => router.push('/lesen')}>
+              <View style={styles.tool}><Icon name="book" size={21} color={t.mute} /></View>
+            </Press>
+            <Press label="Tempo ändern" onPress={() => set({ rate: RATES[(RATES.indexOf(rate) + 1) % RATES.length] })}>
+              <View style={{ height: 36, paddingHorizontal: 16, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' }}>
+                <T kind="bold" style={{ fontSize: 12 }}>{rate.toLocaleString('de-DE')}× Tempo</T>
+              </View>
+            </Press>
+            <Press label="Bibliothek" onPress={() => router.navigate('/bibliothek')}>
+              <View style={styles.tool}><Icon name="library" size={21} color={t.mute} /></View>
+            </Press>
+          </View>
+        </Glass>
+      </Animated.View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  bar: { position: 'absolute', left: 18, right: 18, zIndex: 5, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  bar: { position: 'absolute', left: 16, right: 16, zIndex: 5, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  skip: { width: 56, height: 56, alignItems: 'center', justifyContent: 'center' },
+  tool: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
 });

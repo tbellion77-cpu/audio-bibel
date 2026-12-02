@@ -1,5 +1,5 @@
 // Automatisch erzeugt: Duoton-Hintergründe je Theme.
-export const IMAGE_KEYS = ["hero", "player", "psalm", "rays", "scroll", "olive", "smoke", "temple", "stars", "water"] as const;
+export const IMAGE_KEYS = ["hero", "player", "psalm", "rays", "scroll", "olive", "smoke", "temple", "stars", "water", "sinai", "sea", "wheat", "lamp", "arch", "dunes"] as const;
 export type ImageKey = (typeof IMAGE_KEYS)[number];
 export const IMAGES: Record<string, Record<ImageKey, number>> = {
   weihrauch: {
@@ -13,6 +13,12 @@ export const IMAGES: Record<string, Record<ImageKey, number>> = {
     temple: require('../../assets/img/temple-weihrauch.jpg'),
     stars: require('../../assets/img/stars-weihrauch.jpg'),
     water: require('../../assets/img/water-weihrauch.jpg'),
+    sinai: require('../../assets/img/sinai-weihrauch.jpg'),
+    sea: require('../../assets/img/sea-weihrauch.jpg'),
+    wheat: require('../../assets/img/wheat-weihrauch.jpg'),
+    lamp: require('../../assets/img/lamp-weihrauch.jpg'),
+    arch: require('../../assets/img/arch-weihrauch.jpg'),
+    dunes: require('../../assets/img/dunes-weihrauch.jpg'),
   },
   blattgold: {
     hero: require('../../assets/img/hero-blattgold.jpg'),
@@ -25,6 +31,12 @@ export const IMAGES: Record<string, Record<ImageKey, number>> = {
     temple: require('../../assets/img/temple-blattgold.jpg'),
     stars: require('../../assets/img/stars-blattgold.jpg'),
     water: require('../../assets/img/water-blattgold.jpg'),
+    sinai: require('../../assets/img/sinai-blattgold.jpg'),
+    sea: require('../../assets/img/sea-blattgold.jpg'),
+    wheat: require('../../assets/img/wheat-blattgold.jpg'),
+    lamp: require('../../assets/img/lamp-blattgold.jpg'),
+    arch: require('../../assets/img/arch-blattgold.jpg'),
+    dunes: require('../../assets/img/dunes-blattgold.jpg'),
   },
   perlmutt: {
     hero: require('../../assets/img/hero-perlmutt.jpg'),
@@ -37,6 +49,12 @@ export const IMAGES: Record<string, Record<ImageKey, number>> = {
     temple: require('../../assets/img/temple-perlmutt.jpg'),
     stars: require('../../assets/img/stars-perlmutt.jpg'),
     water: require('../../assets/img/water-perlmutt.jpg'),
+    sinai: require('../../assets/img/sinai-perlmutt.jpg'),
+    sea: require('../../assets/img/sea-perlmutt.jpg'),
+    wheat: require('../../assets/img/wheat-perlmutt.jpg'),
+    lamp: require('../../assets/img/lamp-perlmutt.jpg'),
+    arch: require('../../assets/img/arch-perlmutt.jpg'),
+    dunes: require('../../assets/img/dunes-perlmutt.jpg'),
   },
   rose: {
     hero: require('../../assets/img/hero-rose.jpg'),
@@ -49,5 +67,11 @@ export const IMAGES: Record<string, Record<ImageKey, number>> = {
     temple: require('../../assets/img/temple-rose.jpg'),
     stars: require('../../assets/img/stars-rose.jpg'),
     water: require('../../assets/img/water-rose.jpg'),
+    sinai: require('../../assets/img/sinai-rose.jpg'),
+    sea: require('../../assets/img/sea-rose.jpg'),
+    wheat: require('../../assets/img/wheat-rose.jpg'),
+    lamp: require('../../assets/img/lamp-rose.jpg'),
+    arch: require('../../assets/img/arch-rose.jpg'),
+    dunes: require('../../assets/img/dunes-rose.jpg'),
   },
 };

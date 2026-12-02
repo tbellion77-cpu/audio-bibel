@@ -1,38 +1,52 @@
 import type { BottomTabBarProps } from 'expo-router/tabs';
 import { router } from 'expo-router';
+import { Image } from 'expo-image';
 import { View } from 'react-native';
 import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { bookById, AUDIO_BOOK, VOICE_NAME } from '../data';
+import { bookById, AUDIO_BOOK, fmt, VOICE_NAME } from '../data';
 import { useAudio, useTheme } from '../state';
 import { Glass, Icon, Press, T } from './ui';
 
-const TABS: Record<string, { label: string; icon: 'swipe' | 'book' | 'settings' }> = {
-  index: { label: 'Entdecken', icon: 'swipe' },
-  bibliothek: { label: 'Bibliothek', icon: 'book' },
-  einstellungen: { label: 'Einstellungen', icon: 'settings' },
+const TABS: Record<string, { label: string; icon: 'compass' | 'library' | 'sliders' }> = {
+  index: { label: 'Entdecken', icon: 'compass' },
+  bibliothek: { label: 'Bibliothek', icon: 'library' },
+  einstellungen: { label: 'Mehr', icon: 'sliders' },
 };
 
+export const TAB_HEIGHT = 60;
+
+/** Lumen Glass: Tab-Kapsel plus runde „Jetzt hören“-Taste daneben. */
 export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
   const t = useTheme();
+  const a = useAudio();
   const insets = useSafeAreaInsets();
   const onFeed = state.routes[state.index]?.name === 'index';
   return (
-    <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingBottom: Math.max(insets.bottom, 12), paddingHorizontal: 16, gap: 10 }}>
+    <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingBottom: Math.max(insets.bottom, 14), paddingHorizontal: 16, gap: 10 }}>
       {!onFeed && <MiniPlayer />}
-      <Glass radius={30} intensity={45} style={{ flexDirection: 'row', height: 60, alignItems: 'center', justifyContent: 'space-around', paddingHorizontal: 8 }}>
-        {state.routes.map((r, i) => {
-          const meta = TABS[r.name];
-          if (!meta) return null;
-          const on = state.index === i;
-          return (
-            <Press key={r.key} label={meta.label} onPress={() => { if (!on) navigateToTab(r.key); }} style={{ alignItems: 'center', paddingHorizontal: 14, paddingVertical: 6, gap: 3 }}>
-              <Icon name={meta.icon} size={21} color={on ? t.glow : t.mute} />
-              <T kind="medium" style={{ fontSize: 10, color: on ? t.ink : t.mute }}>{meta.label}</T>
-            </Press>
-          );
-        })}
-      </Glass>
+      <View style={{ flexDirection: 'row', gap: 10 }}>
+        <Glass radius={TAB_HEIGHT / 2} intensity={50} style={{ flex: 1, flexDirection: 'row', height: TAB_HEIGHT, padding: 4 }}>
+          {state.routes.map((r, i) => {
+            const meta = TABS[r.name];
+            if (!meta) return null;
+            const on = state.index === i;
+            return (
+              <Press key={r.key} label={meta.label} onPress={() => { if (!on) navigateToTab(r.key); }} scaleTo={0.94} style={{ flex: 1 }}>
+                <View style={{ height: TAB_HEIGHT - 8, borderRadius: (TAB_HEIGHT - 8) / 2, alignItems: 'center', justifyContent: 'center', gap: 2, backgroundColor: on ? 'rgba(255,255,255,0.16)' : 'transparent' }}>
+                  <Icon name={meta.icon} size={20} color={on ? t.glow : t.mute} />
+                  <T kind={on ? 'bold' : 'medium'} style={{ fontSize: 10, color: on ? t.ink : t.mute }}>{meta.label}</T>
+                </View>
+              </Press>
+            );
+          })}
+        </Glass>
+        <Press label="Jetzt hören" scaleTo={0.92} onPress={() => { if (!a.chapter) a.playChapter(1, 1); router.push('/player'); }}>
+          <Glass radius={TAB_HEIGHT / 2} intensity={50} style={{ width: TAB_HEIGHT, height: TAB_HEIGHT, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="headphones" size={22} color={a.chapter && !a.clip && a.playing ? t.glow : t.ink} />
+          </Glass>
+        </Press>
+      </View>
     </View>
   );
 }
@@ -45,20 +59,18 @@ export function MiniPlayer() {
   return (
     <Animated.View entering={FadeInDown.springify().damping(18)} exiting={FadeOutDown.duration(180)}>
       <Press onPress={() => router.push('/player')} label="Player öffnen" scaleTo={0.98}>
-        <Glass radius={22} intensity={45} style={{ height: 58, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, gap: 12 }}>
-          <View style={{ width: 34, height: 34, borderRadius: 17, borderWidth: 1.5, borderColor: t.acc, alignItems: 'center', justifyContent: 'center' }}>
-            <T kind="serifBold" style={{ fontSize: 16, lineHeight: 20 }}>{a.chapter}</T>
-          </View>
+        <Glass radius={28} intensity={50} style={{ height: 56, flexDirection: 'row', alignItems: 'center', paddingLeft: 8, paddingRight: 6, gap: 10 }}>
+          <Image source={t.img.sinai} style={{ width: 40, height: 40, borderRadius: 20 }} contentFit="cover" />
           <View style={{ flex: 1 }}>
-            <T kind="medium" numberOfLines={1}>{bookById(AUDIO_BOOK)?.name} {a.chapter} · Vers {a.verse}</T>
-            <T style={{ fontSize: 11.5, color: t.mute }}>{VOICE_NAME} · Luther 1912</T>
+            <T kind="bold" numberOfLines={1} style={{ fontSize: 13 }}>{bookById(AUDIO_BOOK)?.name} {a.chapter} · Vers {a.verse}</T>
+            <T style={{ fontSize: 12, color: t.mute }}>{VOICE_NAME} · {fmt(a.time)}</T>
           </View>
           <Press onPress={a.toggle} label={a.playing ? 'Pause' : 'Abspielen'}>
-            <View style={{ width: 38, height: 38, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
               <Icon name={a.playing ? 'pause' : 'play'} size={20} />
             </View>
           </Press>
-          <View style={{ position: 'absolute', left: 14, right: 14, bottom: 0, height: 2, backgroundColor: t.line }}>
+          <View style={{ position: 'absolute', left: 24, right: 24, bottom: 0, height: 2, backgroundColor: t.line }}>
             <View style={{ width: `${pct * 100}%`, height: 2, backgroundColor: t.glow }} />
           </View>
         </Glass>

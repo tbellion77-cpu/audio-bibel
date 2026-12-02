@@ -15,7 +15,7 @@ export default function Onboarding() {
 
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
-      <Backdrop image="rays" shade={0.96} particles={22} />
+      <Backdrop image="sinai" shade={0.96} particles={18} />
       <Animated.View entering={FadeInDown.delay(150).duration(520).easing(EASE_OUT)} style={{ position: 'absolute', left: 16, right: 16, bottom: insets.bottom + 16 }}>
         <Glass radius={32} intensity={40} style={{ paddingHorizontal: 24, paddingTop: 26, paddingBottom: 18, alignItems: 'center' }}>
           <Animated.View entering={enter(0)} style={{ flexDirection: 'row', gap: 6, marginBottom: 18 }}>

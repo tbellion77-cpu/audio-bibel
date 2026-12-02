@@ -5,8 +5,8 @@ import { AUDIO_BOOK, audioChapters, audioSource, bookById, timings, VOICE_NAME }
 import { THEMES, type Theme, type ThemeId } from './theme';
 
 type Settings = { theme: ThemeId; rate: number; auto: boolean; onboarded: boolean };
-const DEFAULTS: Settings = { theme: 'weihrauch', rate: 1, auto: true, onboarded: false };
-const KEY = 'audio-bibel/settings';
+const DEFAULTS: Settings = { theme: 'perlmutt', rate: 1, auto: true, onboarded: false };
+const KEY = 'audio-bibel/settings-v2';
 
 type SettingsCtx = Settings & { ready: boolean; set: (p: Partial<Settings>) => void; t: Theme };
 const SettingsContext = createContext<SettingsCtx | null>(null);
